@@ -63,6 +63,19 @@ Pengguna berperan sebagai **peneliti arsip baru** di *Balai Arsip Perang*. Tugas
 
 ---
 
+## 🧭 Alur Sesuai Storyboard
+
+**Perjalanan 5 tahap** (penanda di bawah navbar): Pembuka → Penjelajahan → Kasus Detektif → Pengungkapan → Penutup.
+
+- **Pembuka:** intro + *Briefing Arsiparis* (cara memeriksa sumber: siapa, kapan, untuk siapa).
+- **Tiga jalur (menu):** I Jelajah · II Detektif Sumber · III Quiz.
+- **Detektif Sumber** berjalan dalam 4 langkah: **Baca Sumber** (kartu berdampingan, bisa dibalik) → **Bandingkan** (tabel jenis, tahun, klaim, angka) → **Beri Penilaian** (penanda kredibilitas + alasan singkat wajib) → **Dapat Penjelasan** (penjelasan netral + skor kasus).
+- **Penutup:** lencana, rincian skor per kasus, dan rekomendasi.
+
+**Menambah gambar arsip pada Quiz:** simpan gambar di `assets/images/`, lalu tambahkan field `image: "assets/images/nama-file.jpg"` pada soal di `assets/js/data.js`. Soal tanpa `image` tetap menampilkan judul dokumen.
+
+---
+
 ## 🛠️ Struktur Direktori
 
 ```text

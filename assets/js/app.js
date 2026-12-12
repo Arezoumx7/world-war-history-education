@@ -15,6 +15,10 @@ document.addEventListener('DOMContentLoaded', () => {
     caseRatings: {}, // { caseId: { sourceId: rating } }
     completedCases: new Set(),
     caseNotes: {},
+    caseReasons: {}, // { caseId: { sourceId: "alasan singkat" } }
+    caseScores: {},  // { caseId: skor kasus 0-100 }
+    caseStep: 1,     // langkah wizard aktif (1-4), tidak disimpan
+    caseMaxStep: 1,  // langkah terjauh yang sudah dibuka pada kasus aktif
     quizCurrentIndex: 0,
     quizScore: 0,
     quizAnswers: [],
@@ -30,6 +34,8 @@ document.addEventListener('DOMContentLoaded', () => {
           if (parsed.completedCases) this.completedCases = new Set(parsed.completedCases);
           if (parsed.caseRatings) this.caseRatings = parsed.caseRatings;
           if (parsed.caseNotes) this.caseNotes = parsed.caseNotes;
+          if (parsed.caseReasons) this.caseReasons = parsed.caseReasons;
+          if (parsed.caseScores) this.caseScores = parsed.caseScores;
           if (typeof parsed.quizScore === 'number') this.quizScore = parsed.quizScore;
           if (parsed.quizAnswers) this.quizAnswers = parsed.quizAnswers;
         }
@@ -44,6 +50,8 @@ document.addEventListener('DOMContentLoaded', () => {
           completedCases: Array.from(this.completedCases),
           caseRatings: this.caseRatings,
           caseNotes: this.caseNotes,
+          caseReasons: this.caseReasons,
+          caseScores: this.caseScores,
           quizScore: this.quizScore,
           quizAnswers: this.quizAnswers
         };
@@ -57,6 +65,10 @@ document.addEventListener('DOMContentLoaded', () => {
       this.completedCases.clear();
       this.caseRatings = {};
       this.caseNotes = {};
+      this.caseReasons = {};
+      this.caseScores = {};
+      this.caseStep = 1;
+      this.caseMaxStep = 1;
       this.quizCurrentIndex = 0;
       this.quizScore = 0;
       this.quizAnswers = [];
@@ -138,6 +150,59 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     updateGlobalProgress();
+    updateJourney();
+  }
+
+  // ------------------------------------------------------------------------
+  // 2b. PENANDA PERJALANAN 5 TAHAP (Pembuka → Penutup)
+  // ------------------------------------------------------------------------
+  const journeyBar = document.getElementById('journey-bar');
+  const JOURNEY_STAGES = [
+    { id: 1, label: 'Pembuka' },
+    { id: 2, label: 'Penjelajahan' },
+    { id: 3, label: 'Kasus Detektif' },
+    { id: 4, label: 'Pengungkapan' },
+    { id: 5, label: 'Penutup' }
+  ];
+
+  // 0 = berada di menu utama (belum memilih jalur)
+  function getJourneyStage() {
+    switch (AppState.currentPage) {
+      case 'page-intro':
+      case 'page-briefing': return 1;
+      case 'page-jelajah': return 2;
+      case 'page-detektif': return AppState.caseStep === 4 ? 4 : 3;
+      case 'page-kuis':
+      case 'page-skor': return 5;
+      default: return 0;
+    }
+  }
+
+  function goToJourneyStage(stageId) {
+    if (stageId === 1) return showPage('page-briefing');
+    if (stageId === 2) return showPage('page-jelajah');
+    if (stageId === 5) return showPage('page-skor');
+    showPage('page-detektif');
+    // Pengungkapan hanya terbuka bila kasus aktif sudah dinilai
+    if (stageId === 4 && AppState.completedCases.has(AppState.activeCaseId)) setCaseStep(4);
+  }
+
+  function updateJourney() {
+    if (!journeyBar) return;
+    document.body.classList.toggle('journey-on', AppState.currentPage !== 'page-intro');
+
+    const active = getJourneyStage();
+    journeyBar.innerHTML = '';
+    JOURNEY_STAGES.forEach(st => {
+      const isDone = st.id < active || (active === 0 && st.id === 1);
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `journey-step ${active === st.id ? 'active' : ''} ${isDone ? 'done' : ''}`;
+      btn.innerHTML = `<span class="j-num">${isDone ? '✓' : st.id}</span><span class="j-label">${st.label}</span>`;
+      if (active === st.id) btn.setAttribute('aria-current', 'step');
+      btn.addEventListener('click', () => goToJourneyStage(st.id));
+      journeyBar.appendChild(btn);
+    });
   }
 
   // Bind Navigation Links
@@ -317,7 +382,7 @@ document.addEventListener('DOMContentLoaded', () => {
     btnStartMission.addEventListener('click', () => {
       AppState.hasStarted = true;
       if (window.ArchiveAudio) window.ArchiveAudio.playClick();
-      showPage('page-menu');
+      showPage('page-briefing');
     });
   }
 
@@ -554,6 +619,14 @@ document.addEventListener('DOMContentLoaded', () => {
   const sourcesGridContainer = document.getElementById('sources-grid');
   const ratingSectionContainer = document.getElementById('rating-section');
   const verdictPanelContainer = document.getElementById('verdict-panel');
+  const wizardStepsEl = document.getElementById('wizard-steps');
+  const comparePanelEl = document.getElementById('compare-panel');
+  const wizardNavEl = document.getElementById('wizard-nav');
+  const MIN_REASON = 12; // panjang minimal alasan singkat (karakter)
+
+  function escapeHtml(str) {
+    return String(str).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+  }
 
   function renderCaseSelector() {
     if (!caseSelectorContainer) return;
@@ -694,27 +767,26 @@ document.addEventListener('DOMContentLoaded', () => {
       });
     }
 
-    // Render Rating Sliders with Realtime Dynamic Feedback Badges
+    // ---- LANGKAH 2: BANDINGKAN ----
+    renderComparePanel(currentCase);
+
+    // ---- LANGKAH 3: BERI PENILAIAN (penanda kredibilitas + alasan singkat wajib) ----
     if (ratingSectionContainer) {
       const savedRatings = AppState.caseRatings[caseId] || {};
-      const savedNote = AppState.caseNotes[caseId] || '';
+      const savedReasons = AppState.caseReasons[caseId] || {};
 
       ratingSectionContainer.innerHTML = `
-        <h4>⚖️ Nilai Kredibilitas Setiap Sumber</h4>
+        <h4>⚖️ Beri Penilaian: Seberapa Kredibel Setiap Sumber?</h4>
         <p class="text-muted" style="margin-bottom: 20px; font-size: 0.88rem;">
-          Geser slider (0% = Sangat Bias/Meragukan, 100% = Sangat Kredibel & Teruji Secara Kritis). Pertimbangkan siapa penulisnya, tujuan pembuatannya, dan tahun dokumen ditulis!
+          Seret penanda pada spektrum (kiri = sangat bias/meragukan, kanan = sangat kredibel &amp; teruji). Lalu tulis <strong>alasan singkat</strong> untuk setiap sumber: siapa penulisnya, kapan ditulis, dan untuk siapa.
+          <button type="button" class="link-btn" id="btn-reread-sources">↩ Lihat ulang kartu sumber</button>
         </p>
         <div class="rating-grid" id="rating-sliders-container"></div>
-        <div style="margin-top: 22px;">
-          <label style="font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-muted); display: block; margin-bottom: 6px;">
-            Catatan Penalaran Detektif (Opsional):
-          </label>
-          <textarea class="reasoning-box" id="case-reasoning" placeholder="Tuliskan mengapa Anda menilai salah satu sumber lebih kredibel atau memiliki bias politik tertentu...">${savedNote}</textarea>
-        </div>
         <div style="margin-top: 26px; text-align: center;">
           <button class="btn btn-primary btn-lg" id="btn-submit-verdict">
-            Periksa & Analisis Arsip
+            Periksa &amp; Analisis Arsip
           </button>
+          <div class="rating-hint" id="rating-hint" aria-live="polite"></div>
         </div>
       `;
 
@@ -722,30 +794,45 @@ document.addEventListener('DOMContentLoaded', () => {
       currentCase.sources.forEach(src => {
         const currentVal = savedRatings[src.id] !== undefined ? savedRatings[src.id] : 50;
         const credDetails = getCredibilityDetails(currentVal);
+        const reasonVal = savedReasons[src.id] || '';
 
         const row = document.createElement('div');
-        row.className = 'rating-item';
+        row.className = 'rating-item rating-item-v2';
         row.innerHTML = `
-          <div>
-            <div class="rating-source-name">${src.title}</div>
-            <div class="rating-source-meta">${src.author} (${src.year})</div>
-            <div class="credibility-level-tag ${credDetails.className}" id="tag-${src.id}">
-              ${credDetails.label}
+          <div class="rating-head">
+            <div>
+              <span class="source-type ${src.type}">${src.type === 'primer' ? 'Sumber Primer' : 'Sumber Sekunder'}</span>
+              <div class="rating-source-name">${src.title}</div>
+              <div class="rating-source-meta">${src.author} (${src.year})</div>
+              <div class="rating-claim"><strong>Klaim:</strong> ${src.claim}</div>
+            </div>
+            <div class="slider-value" id="val-${src.id}">${currentVal}%</div>
+          </div>
+          <div class="credibility-level-tag ${credDetails.className}" id="tag-${src.id}">
+            ${credDetails.label}
+          </div>
+          <div class="credibility-slider">
+            <label>Penanda:</label>
+            <div class="slider-wrap">
+              <input type="range" class="slider" min="0" max="100" value="${currentVal}" data-source-id="${src.id}" aria-label="Kredibilitas ${escapeHtml(src.title)}">
+              <div class="slider-scale"><span>Propaganda</span><span>Perlu diuji</span><span>Berimbang</span><span>Kredibel</span></div>
             </div>
           </div>
-          <div class="slider-value" id="val-${src.id}">${currentVal}%</div>
-          <div class="credibility-slider">
-            <label>Kredibilitas:</label>
-            <input type="range" class="slider" min="0" max="100" value="${currentVal}" data-source-id="${src.id}">
+          <div class="reason-field">
+            <label for="reason-${src.id}">Alasan singkat <span class="req">(wajib)</span></label>
+            <textarea class="reasoning-box reason-input" id="reason-${src.id}" data-source-id="${src.id}" rows="2" maxlength="280" placeholder="Contoh: Ditulis pejabat untuk membenarkan keputusan perang kepada rakyatnya, jadi perlu dibaca dengan hati-hati.">${escapeHtml(reasonVal)}</textarea>
+            <div class="reason-count" id="count-${src.id}"></div>
           </div>
         `;
 
         const slider = row.querySelector('input[type="range"]');
         const valDisplay = row.querySelector('.slider-value');
         const tagDisplay = row.querySelector(`#tag-${src.id}`);
+        const reasonInput = row.querySelector('.reason-input');
+        const reasonCount = row.querySelector('.reason-count');
 
         slider.addEventListener('input', (e) => {
-          const val = parseInt(e.target.value);
+          const val = parseInt(e.target.value, 10);
           valDisplay.textContent = `${val}%`;
           const updated = getCredibilityDetails(val);
           tagDisplay.className = `credibility-level-tag ${updated.className}`;
@@ -754,42 +841,281 @@ document.addEventListener('DOMContentLoaded', () => {
           if (window.ArchiveAudio) window.ArchiveAudio.playTick();
         });
 
+        const refreshCount = () => {
+          const len = reasonInput.value.trim().length;
+          const ok = len >= MIN_REASON;
+          reasonCount.textContent = ok ? `✓ ${len} karakter` : `${len}/${MIN_REASON} karakter minimal`;
+          reasonCount.classList.toggle('ok', ok);
+          if (ok) reasonInput.classList.remove('invalid');
+        };
+        reasonInput.addEventListener('input', refreshCount);
+        refreshCount();
+
         slidersContainer.appendChild(row);
       });
 
-      // Submit Verdict Handler
-      const btnSubmit = document.getElementById('btn-submit-verdict');
-      btnSubmit.addEventListener('click', () => {
+      document.getElementById('btn-submit-verdict').addEventListener('click', () => {
         submitCaseEvaluation(currentCase);
       });
+      document.getElementById('btn-reread-sources').addEventListener('click', () => setCaseStep(1));
     }
 
+    // Kasus yang sudah dinilai boleh membuka semua langkah; kasus baru mulai dari langkah 1
+    AppState.caseMaxStep = AppState.completedCases.has(caseId) ? 4 : 1;
+    setCaseStep(1, { scroll: false });
+  }
+
+  // ------------------------------------------------------------------------
+  // 9b. WIZARD 4 LANGKAH: Baca Sumber → Bandingkan → Beri Penilaian → Dapat Penjelasan
+  // ------------------------------------------------------------------------
+  const WIZARD_STEPS = [
+    { id: 1, icon: '📖', label: 'Baca Sumber', desc: 'Kartu sumber ditampilkan berdampingan. Perhatikan label jenis (primer/sekunder) dan tahunnya. Klik kartu untuk membalik dan melihat konteks penulis.' },
+    { id: 2, icon: '🔎', label: 'Bandingkan', desc: 'Lihat perbedaan angka, sudut pandang, dan klaim antar sumber. Klik baris tabel untuk menandai perbedaan yang menurutmu penting.' },
+    { id: 3, icon: '⚖️', label: 'Beri Penilaian', desc: 'Seret penanda kredibilitas untuk tiap sumber, lalu tulis alasan singkat.' },
+    { id: 4, icon: '🗝️', label: 'Dapat Penjelasan', desc: 'Arsiparis menjelaskan secara netral mengapa sumber-sumber ini berbeda, lengkap dengan skor kasus.' }
+  ];
+
+  function getActiveCase() {
+    return ARCHIVE_DATA.cases.find(c => c.id === AppState.activeCaseId);
+  }
+
+  function setCaseStep(step, opts = {}) {
+    const currentCase = getActiveCase();
+    if (!currentCase) return;
+
+    // Langkah 4 hanya terbuka setelah penilaian dikirim
+    if (step === 4 && !AppState.completedCases.has(currentCase.id)) step = 3;
+
+    AppState.caseStep = step;
+    AppState.caseMaxStep = Math.max(AppState.caseMaxStep, step);
+
+    const toggle = (el, visible) => { if (el) el.style.display = visible ? '' : 'none'; };
+    toggle(sourcesGridContainer, step === 1);
+    toggle(comparePanelEl, step === 2);
+    toggle(ratingSectionContainer, step === 3);
+
     if (verdictPanelContainer) {
-      if (AppState.completedCases.has(caseId)) {
+      if (step === 4) {
         showVerdictPanel(currentCase, false);
       } else {
         verdictPanelContainer.classList.remove('visible');
         verdictPanelContainer.style.display = 'none';
       }
     }
+
+    renderWizardSteps();
+    renderWizardNav();
+    updateJourney();
+
+    if (opts.scroll !== false && wizardStepsEl) {
+      wizardStepsEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }
+
+  function renderWizardSteps() {
+    if (!wizardStepsEl) return;
+    const done = AppState.completedCases.has(AppState.activeCaseId);
+    const maxStep = done ? 4 : AppState.caseMaxStep;
+    const current = WIZARD_STEPS.find(s => s.id === AppState.caseStep);
+
+    wizardStepsEl.innerHTML = '<div class="wizard-bar" role="tablist"></div><p class="wizard-desc"></p>';
+    const bar = wizardStepsEl.querySelector('.wizard-bar');
+    wizardStepsEl.querySelector('.wizard-desc').textContent = current ? current.desc : '';
+
+    WIZARD_STEPS.forEach(st => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.setAttribute('role', 'tab');
+      const isDoneStep = st.id < AppState.caseStep;
+      btn.className = `wizard-step ${AppState.caseStep === st.id ? 'active' : ''} ${isDoneStep ? 'done' : ''}`;
+      btn.disabled = st.id > maxStep;
+      btn.innerHTML = `<span class="ws-num">${isDoneStep ? '✓' : st.id}</span><span class="ws-label">${st.label}</span>`;
+      btn.addEventListener('click', () => {
+        if (window.ArchiveAudio) window.ArchiveAudio.playClick();
+        setCaseStep(st.id);
+      });
+      bar.appendChild(btn);
+    });
+  }
+
+  function renderWizardNav() {
+    if (!wizardNavEl) return;
+    const step = AppState.caseStep;
+    wizardNavEl.innerHTML = '';
+    wizardNavEl.style.display = step === 4 ? 'none' : 'flex';
+
+    const addBtn = (label, cls, target) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = `btn ${cls}`;
+      b.textContent = label;
+      b.addEventListener('click', () => {
+        if (window.ArchiveAudio) window.ArchiveAudio.playClick();
+        setCaseStep(target);
+      });
+      wizardNavEl.appendChild(b);
+    };
+
+    if (step === 1) addBtn('Lanjut: Bandingkan Sumber ▶', 'btn-primary', 2);
+    if (step === 2) {
+      addBtn('◀ Baca Ulang Sumber', 'btn-ghost', 1);
+      addBtn('Lanjut: Beri Penilaian ▶', 'btn-primary', 3);
+    }
+    if (step === 3) addBtn('◀ Kembali ke Perbandingan', 'btn-ghost', 2);
+  }
+
+  // Ambil tahun pertama (4 digit) dari teks seperti "3 September 1939"
+  function extractYear(str) {
+    const m = String(str).match(/\d{4}/);
+    return m ? parseInt(m[0], 10) : null;
+  }
+
+  // Ambil angka bermakna dari teks (angka berunit atau >= 3 digit, bukan tahun)
+  function extractFigures(text) {
+    const re = /(\d[\d.,]*)(%|\s+(?:juta|ribu|ratus|miliar|persen|jiwa|orang|korban|kapal|pesawat|tank|prajurit|tentara|km|kilometer|hari|bulan|tahun))?/gi;
+    const found = [];
+    let m;
+    while ((m = re.exec(text)) !== null) {
+      const num = m[1].replace(/[.,]+$/, '');
+      const unit = m[2] ? m[2].trim() : '';
+      const digits = num.replace(/\D/g, '');
+      if (!unit) {
+        if (/^\d{1,2}[.:]\d{2}$/.test(num)) continue; // jam, mis. 11.00
+        if (digits.length < 3) continue;
+        if (/^(18|19|20)\d{2}$/.test(digits)) continue; // tahun
+      }
+      const label = unit ? (unit === '%' ? `${num}%` : `${num} ${unit}`) : num;
+      if (!found.includes(label)) found.push(label);
+    }
+    return found;
+  }
+
+  function renderComparePanel(currentCase) {
+    if (!comparePanelEl) return;
+    const sources = currentCase.sources;
+
+    const years = sources.map(s => extractYear(s.year)).filter(y => y !== null);
+    const minY = Math.min(...years);
+    const maxY = Math.max(...years);
+    const primerCount = sources.filter(s => s.type === 'primer').length;
+    const sekunderCount = sources.length - primerCount;
+
+    const rows = [
+      {
+        label: 'Jenis Sumber',
+        differs: primerCount > 0 && sekunderCount > 0,
+        cell: s => `<span class="source-type ${s.type}">${s.type === 'primer' ? 'Primer' : 'Sekunder'}</span>`
+      },
+      {
+        label: 'Tahun',
+        differs: years.length > 1 && maxY !== minY,
+        cell: s => escapeHtml(s.year)
+      },
+      { label: 'Penulis', differs: true, cell: s => escapeHtml(s.author) },
+      { label: 'Tempat', differs: true, cell: s => escapeHtml(s.location) },
+      { label: 'Klaim Utama', differs: true, cell: s => escapeHtml(s.claim) },
+      {
+        label: 'Angka yang Disebut',
+        differs: false,
+        cell: s => {
+          const figs = extractFigures(s.quote);
+          return figs.length ? figs.map(f => `<span class="fig-chip">${escapeHtml(f)}</span>`).join(' ') : '<span class="text-muted">—</span>';
+        }
+      }
+    ];
+
+    const headCells = sources.map(s => `<th scope="col">${escapeHtml(s.title)}</th>`).join('');
+    const bodyRows = rows.map(r => `
+      <tr class="${r.differs ? 'differs' : ''}" tabindex="0">
+        <th scope="row">${r.label}</th>
+        ${sources.map(s => `<td>${r.cell(s)}</td>`).join('')}
+      </tr>`).join('');
+
+    const timeSpan = maxY !== minY
+      ? `Rentang waktu: <strong>${minY} – ${maxY}</strong> (selisih ${maxY - minY} tahun)`
+      : `Seluruh sumber berasal dari tahun <strong>${minY}</strong>`;
+
+    comparePanelEl.innerHTML = `
+      <h4>🔎 Bandingkan Sumber</h4>
+      <div class="compare-findings">
+        <span class="finding-chip">${timeSpan}</span>
+        <span class="finding-chip">Komposisi: <strong>${primerCount} primer · ${sekunderCount} sekunder</strong></span>
+      </div>
+      <div class="compare-table-wrap">
+        <table class="compare-table">
+          <thead><tr><th scope="col"></th>${headCells}</tr></thead>
+          <tbody>${bodyRows}</tbody>
+        </table>
+      </div>
+      <p class="compare-hint">
+        Pertanyaan kritis: <em>"${escapeHtml(currentCase.question)}"</em><br>
+        Klik baris untuk menandai perbedaan penting. Butuh konteks penulis?
+        <button type="button" class="link-btn" id="btn-compare-back">Balik kartu sumber di langkah 1</button>
+      </p>
+    `;
+
+    comparePanelEl.querySelectorAll('tbody tr').forEach(tr => {
+      const mark = () => {
+        tr.classList.toggle('marked');
+        if (window.ArchiveAudio) window.ArchiveAudio.playTick();
+      };
+      tr.addEventListener('click', mark);
+      tr.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); mark(); }
+      });
+    });
+    const backBtn = document.getElementById('btn-compare-back');
+    if (backBtn) backBtn.addEventListener('click', () => setCaseStep(1));
+  }
+
+  // Skor kasus: seberapa dekat penilaian pengguna dengan rekomendasi sejarawan
+  function computeCaseScore(currentCase, ratings) {
+    const ideal = currentCase.idealScores;
+    let totalDiff = 0;
+    currentCase.sources.forEach(src => {
+      const userVal = ratings[src.id] !== undefined ? ratings[src.id] : 50;
+      const idealVal = ideal[src.id] || 75;
+      totalDiff += Math.abs(userVal - idealVal);
+    });
+    const maxDiff = currentCase.sources.length * 100;
+    return Math.max(65, Math.round(100 - (totalDiff / maxDiff) * 60));
   }
 
   function submitCaseEvaluation(currentCase) {
-    const sliders = ratingSectionContainer.querySelectorAll('input[type="range"]');
     const ratings = {};
-    sliders.forEach(s => {
-      ratings[s.getAttribute('data-source-id')] = parseInt(s.value);
+    ratingSectionContainer.querySelectorAll('input[type="range"]').forEach(s => {
+      ratings[s.getAttribute('data-source-id')] = parseInt(s.value, 10);
     });
 
-    const reasoning = document.getElementById('case-reasoning').value;
+    // Alasan singkat wajib diisi untuk setiap sumber
+    const reasons = {};
+    let firstInvalid = null;
+    ratingSectionContainer.querySelectorAll('.reason-input').forEach(t => {
+      const text = t.value.trim();
+      reasons[t.getAttribute('data-source-id')] = text;
+      const ok = text.length >= MIN_REASON;
+      t.classList.toggle('invalid', !ok);
+      if (!ok && !firstInvalid) firstInvalid = t;
+    });
+
+    if (firstInvalid) {
+      const hint = document.getElementById('rating-hint');
+      if (hint) hint.textContent = `Tulis alasan singkat (minimal ${MIN_REASON} karakter) untuk setiap sumber sebelum melanjutkan.`;
+      if (window.ArchiveAudio) window.ArchiveAudio.playWrong();
+      showToast('Alasan singkat untuk setiap sumber wajib diisi.');
+      firstInvalid.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      firstInvalid.focus();
+      return;
+    }
 
     AppState.caseRatings[currentCase.id] = ratings;
-    AppState.caseNotes[currentCase.id] = reasoning;
+    AppState.caseReasons[currentCase.id] = reasons;
+    AppState.caseScores[currentCase.id] = computeCaseScore(currentCase, ratings);
     AppState.completedCases.add(currentCase.id);
     AppState.save();
 
     renderCaseSelector();
-    showVerdictPanel(currentCase, true);
+    setCaseStep(4);
     updateGlobalProgress();
 
     if (window.ArchiveAudio) window.ArchiveAudio.playSolve();
@@ -800,17 +1126,11 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!verdictPanelContainer) return;
 
     const userRatings = AppState.caseRatings[currentCase.id] || {};
+    const userReasons = AppState.caseReasons[currentCase.id] || {};
     const ideal = currentCase.idealScores;
-
-    let totalDiff = 0;
-    currentCase.sources.forEach(src => {
-      const userVal = userRatings[src.id] !== undefined ? userRatings[src.id] : 50;
-      const idealVal = ideal[src.id] || 75;
-      totalDiff += Math.abs(userVal - idealVal);
-    });
-
-    const maxDiff = currentCase.sources.length * 100;
-    const accuracy = Math.max(65, Math.round(100 - (totalDiff / maxDiff) * 60));
+    const accuracy = AppState.caseScores[currentCase.id] !== undefined
+      ? AppState.caseScores[currentCase.id]
+      : computeCaseScore(currentCase, userRatings);
 
     let sourcesHtml = '';
     currentCase.sources.forEach(src => {
@@ -820,13 +1140,18 @@ document.addEventListener('DOMContentLoaded', () => {
       if (idealVal < 50) scoreClass = 'score-low';
       else if (idealVal < 80) scoreClass = 'score-mid';
 
+      const reasonHtml = userReasons[src.id]
+        ? `<span>Alasan Anda: "${escapeHtml(userReasons[src.id])}"</span>`
+        : '';
+
       sourcesHtml += `
         <div class="verdict-source-item">
           <div class="source-score ${scoreClass}">${userVal}%</div>
           <div class="source-detail">
             <strong>${src.title}</strong>
             <span>Penilaian Anda: ${userVal}% · Rekomendasi Sejarawan: ${idealVal}%</span>
-            <span>Alasan Kritis: ${src.bias}</span>
+            ${reasonHtml}
+            <span>Catatan Arsiparis: ${src.bias}</span>
           </div>
         </div>
       `;
@@ -842,13 +1167,13 @@ document.addEventListener('DOMContentLoaded', () => {
       </div>
 
       <div class="verdict-score-box">
-        <div class="score-label">Skor Ketelitian Detektif Sumber</div>
+        <div class="score-label">Skor Kasus · Ketelitian Detektif Sumber</div>
         <div class="final-score">${accuracy} <span style="font-size: 1rem; color: var(--tan);">/ 100</span></div>
         <div style="font-size: 0.82rem; color: var(--tan); margin-top: 4px;">Penilaian Kritis Berhasil Direkam ke Balai Arsip</div>
       </div>
 
       <div class="verdict-explanation">
-        ${currentCase.verdict.explanation}
+        ${currentCase.verdict.explanation.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')}
       </div>
 
       <div class="verdict-sources">
@@ -894,11 +1219,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const btnReEval = document.getElementById('btn-re-evaluate');
     if (btnReEval) {
-      btnReEval.addEventListener('click', () => {
-        verdictPanelContainer.classList.remove('visible');
-        verdictPanelContainer.style.display = 'none';
-        ratingSectionContainer.scrollIntoView({ behavior: 'smooth' });
-      });
+      btnReEval.addEventListener('click', () => setCaseStep(3));
     }
   }
 
@@ -926,6 +1247,20 @@ document.addEventListener('DOMContentLoaded', () => {
     if (quizCounterEl) quizCounterEl.textContent = `SOAL ${AppState.quizCurrentIndex + 1} DARI ${questions.length} · FASE ${currentQ.phase}`;
     if (quizTextEl) quizTextEl.textContent = currentQ.question;
     if (quizImageTitle) quizImageTitle.textContent = `📷 Dokumen Arsip: ${currentQ.imageTitle}`;
+
+    // Gambar arsip opsional: isi field `image` (mis. "assets/images/marco-polo.jpg") pada soal di data.js
+    const quizImageEl = document.getElementById('quiz-image');
+    if (quizImageEl) {
+      if (currentQ.image) {
+        quizImageEl.onerror = () => { quizImageEl.style.display = 'none'; };
+        quizImageEl.src = currentQ.image;
+        quizImageEl.alt = currentQ.imageTitle || 'Dokumen arsip';
+        quizImageEl.style.display = 'block';
+      } else {
+        quizImageEl.removeAttribute('src');
+        quizImageEl.style.display = 'none';
+      }
+    }
 
     if (quizFeedbackBanner) {
       quizFeedbackBanner.className = 'feedback-banner';
@@ -1025,6 +1360,18 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (scoreCasesVal) scoreCasesVal.textContent = `${completedCasesCount} dari 5 Kasus Selesai (${completedCasesCount * 20} Poin)`;
     if (scoreQuizVal) scoreQuizVal.textContent = `${quizPts} Poin (dari 100)`;
+
+    // Rincian skor tiap kasus
+    const caseList = document.getElementById('score-case-list');
+    if (caseList) {
+      caseList.innerHTML = ARCHIVE_DATA.cases.map(cs => {
+        const done = AppState.completedCases.has(cs.id);
+        const sc = AppState.caseScores[cs.id];
+        const shortTitle = escapeHtml(cs.title.replace(/^Kasus \d+:\s*/, ''));
+        const result = done ? (sc !== undefined ? `${sc} / 100` : 'Selesai') : 'Belum diselidiki';
+        return `<div class="score-case-row ${done ? 'done' : ''}"><span class="sc-name">Kasus ${cs.id} · ${shortTitle}</span><span class="sc-val">${result}</span></div>`;
+      }).join('');
+    }
 
     // Animasi Hitung Angka Total Skor
     if (finalScoreValue) {
@@ -1151,4 +1498,5 @@ document.addEventListener('DOMContentLoaded', () => {
 
   renderPhaseTabs();
   updateGlobalProgress();
+  updateJourney();
 });

@@ -69,6 +69,7 @@
         Balai Arsip Perang
       </div>
       <a href="#" data-page="page-intro">Intro Arsip</a>
+      <a href="#" data-page="page-briefing">Briefing Arsiparis</a>
       <a href="#" data-page="page-menu">Menu Utama</a>
       <a href="#" data-page="page-jelajah">Mode Jelajah (Garis Waktu & Peta)</a>
       <a href="#" data-page="page-detektif" style="color: var(--brick); font-weight: 700;">Mode Detektif Sumber</a>
@@ -81,6 +82,9 @@
   <div class="global-progress">
     <div class="global-progress-bar" id="global-progress-bar"></div>
   </div>
+
+  <!-- PENANDA PERJALANAN 5 TAHAP: Pembuka → Penjelajahan → Kasus Detektif → Pengungkapan → Penutup -->
+  <nav class="journey-bar" id="journey-bar" aria-label="Perjalanan sebagai Peneliti Arsip"></nav>
 
   <!-- ====================================================================
        1. HALAMAN INTRO / HERO (SCENE 1)
@@ -133,6 +137,58 @@
   </section>
 
   <!-- ====================================================================
+       1b. TAHAP 1 · PEMBUKA — BRIEFING ARSIPARIS (CARA MEMERIKSA SUMBER)
+       ==================================================================== -->
+  <section class="page" id="page-briefing">
+    <div class="menu-header">
+      <div class="section-label">Tahap 1 · Pembuka</div>
+      <h2>Briefing Arsiparis Senior</h2>
+      <div class="diamond-divider" style="max-width: 180px; margin: 12px auto;"><span></span></div>
+      <p>
+        "Selamat datang, peneliti baru. Misimu: menguji sumber sejarah yang saling bertentangan. Sebelum membuka berkas, hafalkan tiga pertanyaan yang kami ajukan pada setiap dokumen."
+      </p>
+    </div>
+
+    <div class="menu-cards briefing-cards">
+      <div class="menu-card info-card">
+        <span class="roman">1</span>
+        <span class="card-icon">👤</span>
+        <span class="stamp stamp-tan">Pertanyaan Pertama</span>
+        <h3 style="margin-top: 8px;">Siapa penulisnya?</h3>
+        <p>Saksi mata, pejabat, wartawan, atau sejarawan? Posisi penulis menentukan apa yang ia lihat, dan apa yang ia pilih untuk tidak ditulis.</p>
+      </div>
+      <div class="menu-card info-card">
+        <span class="roman">2</span>
+        <span class="card-icon">📅</span>
+        <span class="stamp stamp-tan">Pertanyaan Kedua</span>
+        <h3 style="margin-top: 8px;">Kapan ditulis?</h3>
+        <p>Sumber <strong>primer</strong> dibuat pada masa peristiwa. Sumber <strong>sekunder</strong> disusun belakangan: lebih lengkap, tetapi jauh dari kejadian.</p>
+      </div>
+      <div class="menu-card info-card">
+        <span class="roman">3</span>
+        <span class="card-icon">🎯</span>
+        <span class="stamp stamp-tan">Pertanyaan Ketiga</span>
+        <h3 style="margin-top: 8px;">Untuk siapa?</h3>
+        <p>Pidato untuk rakyat, telegram untuk komandan, buku untuk pembaca modern. Siapa yang dituju memengaruhi apa yang ditulis.</p>
+      </div>
+    </div>
+
+    <div class="briefing-route">
+      <h4>Jalur Misimu</h4>
+      <p>
+        <strong>I. Jelajah</strong> memahami konteks tiap fase &rarr;
+        <strong>II. Detektif Sumber</strong> membaca, membandingkan, menilai, lalu menerima penjelasan &rarr;
+        <strong>III. Quiz</strong> menguji pemahamanmu.
+      </p>
+    </div>
+
+    <div class="hero-actions" style="justify-content: center; margin: 8px auto 60px;">
+      <button class="btn btn-primary btn-lg" data-page="page-menu">Masuk ke Balai Arsip ▶</button>
+      <button class="btn btn-ghost" data-page="page-intro">◀ Kembali</button>
+    </div>
+  </section>
+
+  <!-- ====================================================================
        2. HALAMAN MENU UTAMA (SCENE 2)
        ==================================================================== -->
   <section class="page" id="page-menu">
@@ -149,6 +205,7 @@
     <div class="menu-cards">
       <!-- KARTU 1: JELAJAH -->
       <div class="menu-card" data-page="page-jelajah">
+        <span class="roman">I</span>
         <span class="card-icon">🗺️</span>
         <span class="stamp stamp-tan">Eksplorasi Konteks</span>
         <h3 style="margin-top: 8px;">Jelajah Peristiwa</h3>
@@ -165,6 +222,7 @@
 
       <!-- KARTU 2: DETEKTIF SUMBER (FEATURED) -->
       <div class="menu-card featured" data-page="page-detektif" style="border: 2px solid var(--brick); background: #FFFDF9;">
+        <span class="roman">II</span>
         <span class="card-badge">Inti Proyek · Literasi Kritis</span>
         <span class="card-icon">🔍</span>
         <h3>Detektif Sumber</h3>
@@ -181,9 +239,10 @@
 
       <!-- KARTU 3: KUIS -->
       <div class="menu-card" data-page="page-kuis">
+        <span class="roman">III</span>
         <span class="card-icon">✍️</span>
         <span class="stamp stamp-tan">Uji Pemahaman</span>
-        <h3 style="margin-top: 8px;">Kuis Evaluasi</h3>
+        <h3 style="margin-top: 8px;">Quiz Evaluasi</h3>
         <p>
           10 pertanyaan pilihan ganda interaktif berbasis dokumen arsip untuk menguji keterampilan membedakan sumber primer dan sekunder.
         </p>
@@ -274,14 +333,23 @@
       <!-- Brief Kasus -->
       <div class="case-brief" id="case-brief"></div>
 
-      <!-- Sources Flip Cards Grid -->
+      <!-- Wizard 4 langkah: Baca Sumber → Bandingkan → Beri Penilaian → Dapat Penjelasan -->
+      <div class="wizard" id="wizard-steps"></div>
+
+      <!-- Langkah 1: Baca Sumber (kartu berdampingan, bisa dibalik) -->
       <div class="sources-grid" id="sources-grid"></div>
 
-      <!-- Rating Sliders Section -->
+      <!-- Langkah 2: Bandingkan -->
+      <div class="compare-panel" id="compare-panel"></div>
+
+      <!-- Langkah 3: Beri Penilaian (penanda kredibilitas + alasan singkat wajib) -->
       <div class="rating-section" id="rating-section"></div>
 
-      <!-- Historian Neutral Verdict Panel (Muncul setelah submit) -->
+      <!-- Langkah 4: Dapat Penjelasan (verdict netral + skor kasus) -->
       <div class="verdict-panel" id="verdict-panel"></div>
+
+      <!-- Navigasi antar langkah -->
+      <div class="wizard-nav" id="wizard-nav"></div>
     </div>
   </section>
 
@@ -309,6 +377,7 @@
         
         <!-- Archive Image Placeholder / Info Tag -->
         <div class="question-image">
+          <img id="quiz-image" class="quiz-image" alt="" style="display: none;">
           <div id="quiz-image-title">📷 Dokumen Arsip Terkait</div>
         </div>
 
@@ -360,6 +429,8 @@
           <span class="value" id="score-quiz-val">0 Poin</span>
         </div>
         
+        <div class="score-case-list" id="score-case-list"></div>
+
         <div class="total-score-display">
           <div class="big-score" id="final-total-score">0</div>
           <div class="score-out-of">Indeks Kemahiran Literasi Sejarah (% Maksimal 100)</div>

@@ -2186,3 +2186,312 @@ p { font-size: 1rem; color: var(--text-body); }
 }
 .stamp-red { color: var(--brick); border-color: var(--brick); }
 .stamp-tan { color: var(--tan-dark); border-color: var(--tan-dark); }
+
+/* ==========================================================================
+   STORYBOARD: PERJALANAN 5 TAHAP, BRIEFING, & WIZARD DETEKTIF 4 LANGKAH
+   ========================================================================== */
+
+/* --- Penanda perjalanan: Pembuka → Penjelajahan → Kasus Detektif → Pengungkapan → Penutup --- */
+.journey-bar {
+  position: fixed;
+  top: 67px;
+  left: 0;
+  right: 0;
+  z-index: 2480;
+  display: none;
+  justify-content: center;
+  gap: 2px;
+  padding: 5px 12px;
+  background: rgba(242, 234, 216, 0.94);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--border-tan);
+  overflow-x: auto;
+}
+body.journey-on .journey-bar { display: flex; }
+body.journey-on .page:not(#page-intro) { margin-top: 38px; }
+
+.journey-step {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 12px;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  font-family: var(--font-sans);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  border-radius: 20px;
+  white-space: nowrap;
+  transition: background var(--transition-fast), color var(--transition-fast);
+}
+.journey-step:not(:last-child)::after {
+  content: '›';
+  margin-left: 8px;
+  color: var(--tan);
+  font-size: 1rem;
+}
+.journey-step:hover { background: rgba(168, 151, 120, 0.15); }
+.journey-step .j-num {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--parchment-mid);
+  color: var(--tan-dark);
+  font-size: 0.68rem;
+}
+.journey-step.done .j-num { background: var(--tan-dark); color: var(--parchment); }
+.journey-step.active { color: var(--brick); background: rgba(138, 42, 31, 0.08); }
+.journey-step.active .j-num { background: var(--brick); color: var(--parchment); }
+
+@media (max-width: 640px) {
+  .journey-bar { justify-content: flex-start; }
+  .journey-step .j-label { display: none; }
+  .journey-step.active .j-label { display: inline; }
+}
+
+/* --- Briefing arsiparis (Pembuka) --- */
+#page-briefing {
+  padding: 105px 24px 60px;
+  background: var(--parchment);
+}
+.info-card { cursor: default; }
+.info-card p { text-align: center; }
+.menu-card .roman {
+  position: absolute;
+  top: 12px;
+  left: 18px;
+  font-family: var(--font-serif);
+  font-size: 1.5rem;
+  color: var(--brick);
+  opacity: 0.85;
+}
+.briefing-route {
+  max-width: 1050px;
+  margin: 0 auto 32px;
+  padding: 20px 28px;
+  background: var(--parchment-dark);
+  border: 1px solid var(--border-tan);
+  border-radius: 10px;
+  text-align: center;
+  width: 100%;
+}
+.briefing-route h4 { margin-bottom: 6px; color: var(--near-black); }
+.briefing-route p { font-size: 0.9rem; color: var(--text-muted); }
+
+/* --- Wizard 4 langkah di Detektif Sumber --- */
+.wizard { margin: 0 0 28px; scroll-margin-top: 120px; }
+.wizard-bar {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+}
+.wizard-step {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  background: var(--parchment-dark);
+  border: 1px solid var(--border-tan);
+  border-top: 3px solid var(--tan);
+  border-radius: 6px;
+  cursor: pointer;
+  text-align: left;
+  font-family: var(--font-serif);
+  font-size: 0.95rem;
+  color: var(--near-black);
+  transition: transform var(--transition-fast), box-shadow var(--transition-fast), background var(--transition-fast);
+}
+.wizard-step:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 4px 12px var(--shadow-warm); }
+.wizard-step:disabled { opacity: 0.45; cursor: not-allowed; }
+.wizard-step.active {
+  background: var(--cream-white);
+  border-top-color: var(--brick);
+  box-shadow: 0 4px 14px var(--shadow-warm);
+}
+.wizard-step .ws-num {
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--tan);
+  color: var(--cream-white);
+  font-family: var(--font-sans);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+.wizard-step.active .ws-num { background: var(--brick); }
+.wizard-step.done .ws-num { background: var(--tan-dark); }
+.wizard-desc {
+  margin-top: 14px;
+  text-align: center;
+  font-size: 0.9rem;
+  font-style: italic;
+  color: var(--text-muted);
+}
+.wizard-nav {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-top: 26px;
+}
+.link-btn {
+  background: none;
+  border: none;
+  padding: 0;
+  font: inherit;
+  color: var(--brick);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* --- Langkah 2: tabel perbandingan --- */
+.compare-panel {
+  background: var(--parchment-dark);
+  border: 1px solid var(--border-tan);
+  border-radius: 12px;
+  padding: 30px;
+  margin-bottom: 28px;
+  box-shadow: 0 4px 18px var(--shadow-warm);
+}
+.compare-panel h4 { font-size: 1.15rem; color: var(--near-black); margin-bottom: 14px; }
+.compare-findings { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }
+.finding-chip {
+  padding: 6px 14px;
+  border-radius: 20px;
+  background: var(--cream-white);
+  border: 1px solid var(--border-tan);
+  font-size: 0.8rem;
+}
+.compare-table-wrap { overflow-x: auto; }
+.compare-table {
+  width: 100%;
+  min-width: 640px;
+  border-collapse: collapse;
+  background: var(--cream-white);
+  border: 1px solid var(--border-tan);
+  font-size: 0.86rem;
+}
+.compare-table th,
+.compare-table td {
+  padding: 12px 14px;
+  vertical-align: top;
+  text-align: left;
+  border-bottom: 1px solid var(--border-tan);
+}
+.compare-table thead th {
+  background: var(--dark-brown);
+  color: var(--parchment);
+  font-family: var(--font-serif);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+.compare-table tbody th {
+  width: 130px;
+  background: var(--parchment);
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+.compare-table tbody tr { cursor: pointer; transition: background var(--transition-fast); }
+.compare-table tbody tr:hover td { background: rgba(212, 170, 95, 0.12); }
+.compare-table tbody tr:focus-visible { outline: 2px solid var(--brick); outline-offset: -2px; }
+.compare-table tr.differs th::after { content: ' ≠'; color: var(--brick); font-weight: 800; }
+.compare-table tr.marked th,
+.compare-table tr.marked td { background: rgba(138, 42, 31, 0.1); }
+.compare-table tr.marked th { box-shadow: inset 3px 0 0 var(--brick); }
+.fig-chip {
+  display: inline-block;
+  padding: 1px 9px;
+  margin: 1px 0;
+  border-radius: 10px;
+  background: var(--parchment-mid);
+  font-weight: 600;
+}
+.compare-hint { margin-top: 16px; font-size: 0.86rem; color: var(--text-muted); line-height: 1.7; }
+
+/* --- Langkah 3: penilaian + alasan singkat wajib --- */
+.rating-item-v2 { display: flex; flex-direction: column; align-items: stretch; gap: 12px; }
+.rating-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+.rating-claim { margin-top: 6px; font-size: 0.82rem; color: var(--text-muted); }
+.rating-item-v2 .credibility-slider { align-items: flex-start; }
+.slider-wrap { flex: 1; }
+.slider-scale {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 4px;
+  font-size: 0.62rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+.reason-field label {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+.reason-field .req { color: var(--brick); }
+.reason-input { margin-top: 6px; min-height: 64px; }
+.reason-input.invalid {
+  border-color: var(--brick);
+  box-shadow: 0 0 0 2px rgba(138, 42, 31, 0.2);
+  animation: reasonShake 0.4s ease-in-out;
+}
+@keyframes reasonShake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-6px); }
+  75% { transform: translateX(6px); }
+}
+.reason-count { margin-top: 2px; font-size: 0.72rem; text-align: right; color: var(--text-muted); }
+.reason-count.ok { color: #3C7A4B; }
+.rating-hint { min-height: 1.3em; margin-top: 10px; font-size: 0.84rem; color: var(--brick); }
+
+/* --- Quiz: gambar arsip opsional --- */
+.quiz-image {
+  max-width: 100%;
+  max-height: 260px;
+  border-radius: 6px;
+  margin-bottom: 10px;
+  object-fit: contain;
+}
+.question-image { flex-direction: column; }
+
+/* --- Penutup: rincian skor per kasus --- */
+.score-case-list { margin: 6px 0 4px; }
+.score-case-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 0;
+  border-bottom: 1px dashed var(--border-tan);
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+.score-case-row .sc-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.score-case-row .sc-val { flex-shrink: 0; font-weight: 700; }
+.score-case-row.done { color: var(--text-body); }
+.score-case-row.done .sc-val { color: var(--brick); }
+
+@media (max-width: 768px) {
+  .wizard-bar { grid-template-columns: repeat(2, 1fr); }
+  .compare-panel { padding: 20px; }
+  .rating-head { flex-direction: column; }
+}
+.slider-wrap .slider { width: 100%; }
+.menu-card:has(> .roman) { padding-top: 50px; }
+.menu-card .roman { top: 10px; }
