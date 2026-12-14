@@ -33,6 +33,18 @@
 
 ---
 
-### Cara Menguji & Menjalankan:
-1. Buka file `index.html` langsung di browser modern apa saja (Chrome, Edge, Firefox, Safari).
-2. Nikmati partikel debu di halaman awal $\rightarrow$ klik **Mulai Misi** $\rightarrow$ buka **Detektif Sumber** untuk mencoba efek 3D Tilt dan slider interaktif $\rightarrow$ selesaikan kuis $\rightarrow$ lihat animasi cap lencana dan hujan konfeti di Halaman Skor!
+### ✅ Status PWA (Progressive Web App) - TAMBAHAN:
+- [x] **Service Worker:** Selesai (`sw.js` - Caching assets untuk akses offline)
+- [x] **Web App Manifest:** Selesai (`manifest.webmanifest` - Installable di perangkat)
+- [x] **Ikon Aplikasi:** Selesai (`assets/icons/` - PNG 192x192, 512x512, maskable)
+- [x] **Meta Tag PWA:** Selesai (theme-color, description, Apple icons di `index.html`)
+
+---
+
+### Cara Menguji dengan Offline Mode:
+1. Jalankan server lokal: `npx http-server` atau `npm install -g live-server && live-server`
+2. Buka `http://localhost:8080` di browser
+3. Buka DevTools → Application → Service Workers (cek "Active")
+4. Refresh halaman - semua assets sudah ter-cache
+5. Nonaktifkan jaringan di DevTools → Network → Offline
+6. Refresh lagi - aplikasi tetap berfungsi!

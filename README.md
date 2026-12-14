@@ -67,7 +67,10 @@ Pengguna berperan sebagai **peneliti arsip baru** di *Balai Arsip Perang*. Tugas
 
 ```text
 Projek_Tekmul_Akhit/
-├── index.html                  # Antarmuka web utama
+├── index.html                  # Antarmuka web utama (+ PWA meta tags)
+├── manifest.webmanifest        # Web App Manifest untuk PWA
+├── sw.js                       # Service Worker untuk caching & offline
+├── PEMBARUAN.md                # Dokumentasi pembaruan fitur
 ├── PROJECT_CHECKLIST.md        # Lembar kontrol checklist proyek multimedia
 ├── README.md                   # Dokumentasi lengkap repositori
 ├── .gitignore                  # Berkas filter git
@@ -78,10 +81,26 @@ Projek_Tekmul_Akhit/
     │   ├── data.js             # Basis data sejarah, kasus investigasi, & soal kuis
     │   ├── audio.js            # Generator efek suara Web Audio API
     │   └── app.js              # State manager, navigasi, partikel kanvas, & logika kuis
+    ├── icons/
+    │   ├── icon-192.png        # Icon 192x192 untuk Android
+    │   ├── icon-512.png        # Icon 512x512 untuk launcher
+    │   ├── maskable-512.png    # Adaptive icon (masked)
+    │   ├── apple-touch-icon.png
+    │   └── apple-touch-icon-120.png
     ├── images/                 # Direktori aset gambar
     └── audio/                  # Direktori aset audio
 ```
 
 ---
+
+## 📱 Progressive Web App (PWA)
+
+Proyek ini mendukung **Progressive Web App** sehingga dapat:
+- **Di-install** di desktop/mobile seperti aplikasi native
+- **Diakses offline** - semua konten tersedia tanpa koneksi internet
+- **Load lebih cepat** - assets sudah ter-cache di browser
+- **Home Screen Shortcut** - tambahkan ke layar awal dengan ikon khusus
+
+Lihat `PEMBARUAN.md` untuk detail pembaruan PWA.
 
 
