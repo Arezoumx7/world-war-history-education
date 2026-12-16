@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" role="img" aria-labelledby="title desc">
+  <title id="title">Ilustrasi arsip Fase 4: Dampak Kemanusiaan</title>
+  <desc id="desc">Ilustrasi dokumen arsip dengan tumpukan berkas, lilin, dan bayangan kawat berduri sebagai peringatan akan korban sipil.</desc>
+  <rect width="1200" height="675" fill="#F2EAD8"/>
+  <g opacity=".3" stroke="#D8C9A8" stroke-width="1">
+    <path d="M0 90h1200M0 180h1200M0 270h1200M0 360h1200M0 450h1200M0 540h1200"/>
+    <path d="M90 0v675M180 0v675M270 0v675M360 0v675M450 0v675M540 0v675M630 0v675M720 0v675M810 0v675M900 0v675M990 0v675M1080 0v675"/>
+  </g>
+  <rect x="0" y="0" width="26" height="675" fill="#5B3A29"/>
+  <text x="72" y="88" fill="#5B3A29" font-family="Georgia, serif" font-size="22" font-weight="700" letter-spacing="5">BALAI ARSIP SEJARAH</text>
+  <text x="72" y="128" fill="#6B5F48" font-family="Arial, sans-serif" font-size="17" letter-spacing="3">DOKUMEN FASE 04 / 05</text>
+  <text x="760" y="240" fill="#D8C9A8" font-family="Georgia, serif" font-size="250" font-weight="700">1942</text>
+  <text x="72" y="300" fill="#1C1A15" font-family="Georgia, serif" font-size="54" font-weight="700">Dampak Kemanusiaan</text>
+  <text x="72" y="348" fill="#5B3A29" font-family="Arial, sans-serif" font-size="24" font-weight="700" letter-spacing="4">1939 — 1945</text>
+  <g transform="translate(72 400)" fill="none" stroke="#5B3A29" stroke-width="3">
+    <path d="M0 220h360"/>
+    <path d="M40 220v-70h120v70M70 150v-35h60v35M95 115v-25h15v25"/>
+    <path d="M210 220v-110h80v110M230 110v-24h40v24"/>
+    <path d="M320 220v-150M310 70h20M320 70c-18-4-30-16-34-34 18 2 30 12 34 34zM320 70c18-4 30-16 34-34-18 2-30 12-34 34z"/>
+    <path d="M0 90c30-30 60-30 90 0M0 120c30-30 60-30 90 0" opacity=".45"/>
+  </g>
+  <g transform="translate(440 425) rotate(2)">
+    <rect width="360" height="205" rx="4" fill="#FAF6EE" stroke="#A89778" stroke-width="2"/>
+    <path d="M0 38h360" stroke="#A89778" stroke-width="2"/>
+    <text x="20" y="27" fill="#5B3A29" font-family="Arial, sans-serif" font-size="13" font-weight="700" letter-spacing="2">CATATAN KEMANUSIAAN</text>
+    <g fill="#A89778">
+      <rect x="20" y="58" width="250" height="7" rx="3"/>
+      <rect x="20" y="78" width="310" height="7" rx="3"/>
+      <rect x="20" y="98" width="280" height="7" rx="3"/>
+      <rect x="20" y="118" width="320" height="7" rx="3"/>
+      <rect x="20" y="138" width="210" height="7" rx="3"/>
+      <rect x="20" y="158" width="290" height="7" rx="3"/>
+    </g>
+    <circle cx="320" cy="150" r="34" fill="none" stroke="#5B3A29" stroke-width="3"/>
+    <text x="320" y="157" fill="#5B3A29" font-family="Arial, sans-serif" font-size="14" font-weight="700" text-anchor="middle">1945</text>
+  </g>
+  <text x="72" y="635" fill="#6B5F48" font-family="Arial, sans-serif" font-size="14" letter-spacing="2">ILUSTRASI VEKTOR ORISINAL — BUKAN FOTO PERISTIWA</text>
+</svg>

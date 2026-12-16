@@ -17,6 +17,27 @@ class ArchiveSoundEngine {
     if (savedMute !== null) {
       this.isMuted = savedMute === 'true';
     }
+
+    this.bindGestureUnlock();
+  }
+
+  // Browser menahan AudioContext sampai ada gesture pengguna. Pasang
+  // listener sekali agar suara typewriter/UI langsung aktif setelah klik
+  // atau tombol keyboard pertama.
+  bindGestureUnlock() {
+    if (this.unlockBound) return;
+    this.unlockBound = true;
+
+    const unlock = () => {
+      this.initContext();
+      if (this.ctx && this.ctx.state === 'suspended') {
+        this.ctx.resume().catch(() => {});
+      }
+    };
+
+    ['pointerdown', 'keydown', 'touchstart'].forEach(eventName => {
+      document.addEventListener(eventName, unlock, { once: true, passive: true });
+    });
   }
 
   // Inisialisasi AudioContext pada interaksi pertama pengguna
@@ -28,7 +49,7 @@ class ArchiveSoundEngine {
       }
     }
     if (this.ctx && this.ctx.state === 'suspended') {
-      this.ctx.resume();
+      this.ctx.resume().catch(() => {});
     }
   }
 

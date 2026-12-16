@@ -8,12 +8,15 @@ document.addEventListener('DOMContentLoaded', () => {
   // ------------------------------------------------------------------------
   // 1. STATE MANAGEMENT
   // ------------------------------------------------------------------------
+  const STATE_VERSION = 2;
+
   const AppState = {
     currentPage: 'page-intro',
     activePhase: 1,
     activeCaseId: 1,
     caseRatings: {}, // { caseId: { sourceId: rating } }
     completedCases: new Set(),
+    exploredPhases: new Set(),
     caseNotes: {},
     caseReasons: {}, // { caseId: { sourceId: "alasan singkat" } }
     caseScores: {},  // { caseId: skor kasus 0-100 }
@@ -21,7 +24,7 @@ document.addEventListener('DOMContentLoaded', () => {
     caseMaxStep: 1,  // langkah terjauh yang sudah dibuka pada kasus aktif
     quizCurrentIndex: 0,
     quizScore: 0,
-    quizAnswers: [],
+    quizAnswers: [], // [{ qId, selectedIndex, correct }]
     mapInstance: null,
     mapMarkers: [],
     hasStarted: false,
@@ -32,12 +35,25 @@ document.addEventListener('DOMContentLoaded', () => {
         if (saved) {
           const parsed = JSON.parse(saved);
           if (parsed.completedCases) this.completedCases = new Set(parsed.completedCases);
+          if (parsed.exploredPhases) this.exploredPhases = new Set(parsed.exploredPhases);
           if (parsed.caseRatings) this.caseRatings = parsed.caseRatings;
           if (parsed.caseNotes) this.caseNotes = parsed.caseNotes;
           if (parsed.caseReasons) this.caseReasons = parsed.caseReasons;
           if (parsed.caseScores) this.caseScores = parsed.caseScores;
-          if (typeof parsed.quizScore === 'number') this.quizScore = parsed.quizScore;
-          if (parsed.quizAnswers) this.quizAnswers = parsed.quizAnswers;
+          if (typeof parsed.quizCurrentIndex === 'number') this.quizCurrentIndex = parsed.quizCurrentIndex;
+          if (Array.isArray(parsed.quizAnswers)) {
+            this.quizAnswers = parsed.quizAnswers.filter(a => a && ARCHIVE_DATA.quizzes.some(q => q.id === a.qId));
+          }
+
+          // Migrasi dari versi lama: skor tidak boleh melebihi 100 dan harus
+          // dihitung ulang dari jawaban yang benar, bukan ditambah berulang.
+          this.recalculateQuizScore();
+          this.completedCases.forEach(caseId => {
+            const caseData = ARCHIVE_DATA.cases.find(c => c.id === caseId);
+            if (caseData && this.caseRatings[caseId]) {
+              this.caseScores[caseId] = computeCaseScore(caseData, this.caseRatings[caseId]);
+            }
+          });
         }
       } catch (e) {
         console.warn('Gagal memuat state dari storage:', e);
@@ -47,11 +63,14 @@ document.addEventListener('DOMContentLoaded', () => {
     save() {
       try {
         const data = {
+          version: STATE_VERSION,
           completedCases: Array.from(this.completedCases),
+          exploredPhases: Array.from(this.exploredPhases),
           caseRatings: this.caseRatings,
           caseNotes: this.caseNotes,
           caseReasons: this.caseReasons,
           caseScores: this.caseScores,
+          quizCurrentIndex: this.quizCurrentIndex,
           quizScore: this.quizScore,
           quizAnswers: this.quizAnswers
         };
@@ -61,12 +80,38 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     },
 
+    getQuizAnswer(qId) {
+      return this.quizAnswers.find(a => a.qId === qId) || null;
+    },
+
+    recalculateQuizScore() {
+      const unique = new Map();
+      this.quizAnswers.forEach(a => {
+        if (a && ARCHIVE_DATA.quizzes.some(q => q.id === a.qId)) {
+          unique.set(a.qId, {
+            qId: a.qId,
+            selectedIndex: Number.isInteger(a.selectedIndex) ? a.selectedIndex : -1,
+            correct: !!a.correct
+          });
+        }
+      });
+      this.quizAnswers = Array.from(unique.values());
+      this.quizScore = Math.min(100, this.quizAnswers.filter(a => a.correct).length * 10);
+      this.quizCurrentIndex = Math.min(
+        Math.max(0, this.quizCurrentIndex),
+        Math.max(0, ARCHIVE_DATA.quizzes.length - 1)
+      );
+    },
+
     reset() {
       this.completedCases.clear();
+      this.exploredPhases.clear();
       this.caseRatings = {};
       this.caseNotes = {};
       this.caseReasons = {};
       this.caseScores = {};
+      this.activePhase = 1;
+      this.activeCaseId = 1;
       this.caseStep = 1;
       this.caseMaxStep = 1;
       this.quizCurrentIndex = 0;
@@ -89,6 +134,8 @@ document.addEventListener('DOMContentLoaded', () => {
   const mobileMenuBtn = document.getElementById('mobile-menu-btn');
   const mobileNav = document.getElementById('mobile-nav');
   const mainNav = document.getElementById('main-nav');
+  const pageAnnouncer = document.getElementById('page-announcer');
+  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // Navbar Scroll Shadow
   window.addEventListener('scroll', () => {
@@ -116,7 +163,7 @@ document.addEventListener('DOMContentLoaded', () => {
       // Trigger browser reflow for CSS keyframe animation
       void targetPage.offsetWidth;
       targetPage.classList.add('active');
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      window.scrollTo({ top: 0, behavior: prefersReducedMotion ? 'auto' : 'smooth' });
     }
 
     AppState.currentPage = pageId;
@@ -131,7 +178,15 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     // Close mobile nav drawer
-    if (mobileNav) mobileNav.classList.remove('open');
+    if (mobileNav) {
+      mobileNav.classList.remove('open');
+      mobileNav.setAttribute('aria-hidden', 'true');
+      mobileNav.inert = true;
+    }
+    if (mobileMenuBtn) {
+      mobileMenuBtn.setAttribute('aria-expanded', 'false');
+      mobileMenuBtn.setAttribute('aria-label', 'Buka menu navigasi');
+    }
 
     // Inisialisasi sesuai halaman target
     if (pageId === 'page-menu') {
@@ -151,6 +206,20 @@ document.addEventListener('DOMContentLoaded', () => {
 
     updateGlobalProgress();
     updateJourney();
+
+    // Pindahkan fokus ke judul halaman agar pembaca layar mengetahui
+    // bahwa navigasi SPA benar-benar berpindah halaman.
+    if (targetPage) {
+      const heading = targetPage.querySelector('h1, h2, h3');
+      if (heading) {
+        heading.setAttribute('tabindex', '-1');
+        heading.focus({ preventScroll: true });
+      }
+      if (pageAnnouncer) {
+        const title = heading ? heading.textContent.trim() : pageId;
+        window.setTimeout(() => { pageAnnouncer.textContent = `Halaman: ${title}`; }, 50);
+      }
+    }
   }
 
   // ------------------------------------------------------------------------
@@ -216,17 +285,60 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Mobile nav toggling
   if (mobileMenuBtn && mobileNav) {
+    const focusableMenuItems = () => Array.from(
+      mobileNav.querySelectorAll('a[href], button:not([disabled])')
+    ).filter(el => el.offsetParent !== null);
+
+    const closeMobileMenu = (restoreFocus = true) => {
+      mobileNav.classList.remove('open');
+      mobileNav.setAttribute('aria-hidden', 'true');
+      mobileNav.inert = true;
+      mobileMenuBtn.setAttribute('aria-expanded', 'false');
+      mobileMenuBtn.setAttribute('aria-label', 'Buka menu navigasi');
+      if (restoreFocus) mobileMenuBtn.focus({ preventScroll: true });
+    };
+
+    const openMobileMenu = () => {
+      mobileNav.inert = false;
+      mobileNav.setAttribute('aria-hidden', 'false');
+      mobileNav.classList.add('open');
+      mobileMenuBtn.setAttribute('aria-expanded', 'true');
+      mobileMenuBtn.setAttribute('aria-label', 'Tutup menu navigasi');
+      const first = focusableMenuItems()[0];
+      if (first) first.focus({ preventScroll: true });
+    };
+
     mobileMenuBtn.addEventListener('click', () => {
-      mobileNav.classList.toggle('open');
+      const isOpen = mobileNav.classList.contains('open');
+      if (isOpen) closeMobileMenu(false);
+      else openMobileMenu();
       if (window.ArchiveAudio) window.ArchiveAudio.playClick();
     });
 
     const backdrop = mobileNav.querySelector('.mobile-nav-backdrop');
     if (backdrop) {
-      backdrop.addEventListener('click', () => {
-        mobileNav.classList.remove('open');
-      });
+      backdrop.addEventListener('click', () => closeMobileMenu(false));
     }
+
+    mobileNav.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        closeMobileMenu();
+        return;
+      }
+      if (e.key !== 'Tab') return;
+      const items = focusableMenuItems();
+      if (!items.length) return;
+      const first = items[0];
+      const last = items[items.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    });
   }
 
   // Audio Mute Button
@@ -235,6 +347,8 @@ document.addEventListener('DOMContentLoaded', () => {
       const isMuted = window.ArchiveAudio ? window.ArchiveAudio.isMuted : false;
       btnMute.innerHTML = isMuted ? '🔇' : '🔊';
       btnMute.setAttribute('title', isMuted ? 'Nyalakan Suara' : 'Matikan Suara');
+      btnMute.setAttribute('aria-label', isMuted ? 'Nyalakan suara' : 'Matikan suara');
+      btnMute.setAttribute('aria-pressed', String(isMuted));
     }
     updateMuteIcon();
 
@@ -255,6 +369,8 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!container) {
       container = document.createElement('div');
       container.className = 'toast-container';
+      container.setAttribute('role', 'status');
+      container.setAttribute('aria-live', 'polite');
       document.body.appendChild(container);
     }
     const toast = document.createElement('div');
@@ -301,12 +417,11 @@ document.addEventListener('DOMContentLoaded', () => {
       });
     }
 
-    function animate() {
-      // Hanya jalankan jika halaman intro aktif untuk menghemat daya
-      if (AppState.currentPage === 'page-intro') {
-        ctx.clearRect(0, 0, width, height);
+    function drawParticles(update = true) {
+      ctx.clearRect(0, 0, width, height);
 
-        particles.forEach(p => {
+      particles.forEach(p => {
+        if (update) {
           p.y += p.speedY;
           p.x += p.speedX;
           p.pulse += 0.02;
@@ -315,14 +430,26 @@ document.addEventListener('DOMContentLoaded', () => {
           if (p.y < -10) p.y = height + 10;
           if (p.x < -10) p.x = width + 10;
           if (p.x > width + 10) p.x = -10;
+        }
 
-          const currentAlpha = p.alpha + Math.sin(p.pulse) * 0.15;
+        const currentAlpha = p.alpha + Math.sin(p.pulse) * 0.15;
 
-          ctx.beginPath();
-          ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
-          ctx.fillStyle = `rgba(212, 170, 95, ${Math.max(0.1, currentAlpha)})`;
-          ctx.fill();
-        });
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(212, 170, 95, ${Math.max(0.1, currentAlpha)})`;
+        ctx.fill();
+      });
+    }
+
+    if (prefersReducedMotion) {
+      drawParticles(false);
+      return;
+    }
+
+    function animate() {
+      // Hanya jalankan jika halaman intro aktif untuk menghemat daya
+      if (AppState.currentPage === 'page-intro' && !document.hidden) {
+        drawParticles(true);
       }
       requestAnimationFrame(animate);
     }
@@ -334,9 +461,10 @@ document.addEventListener('DOMContentLoaded', () => {
   // 5. GLOBAL PROGRESS CALCULATION
   // ------------------------------------------------------------------------
   function updateGlobalProgress() {
-    const caseWeight = (AppState.completedCases.size / 5) * 50;
-    const quizWeight = (AppState.quizScore / 100) * 50;
-    const total = Math.min(100, Math.round(caseWeight + quizWeight));
+    const exploreWeight = (AppState.exploredPhases.size / 5) * 20;
+    const caseWeight = (AppState.completedCases.size / 5) * 40;
+    const quizWeight = (AppState.quizScore / 100) * 40;
+    const total = Math.min(100, Math.round(exploreWeight + caseWeight + quizWeight));
 
     if (globalProgressBar) {
       globalProgressBar.style.width = `${total}%`;
@@ -357,6 +485,11 @@ document.addEventListener('DOMContentLoaded', () => {
     typewriterTarget.textContent = '';
     typeIndex = 0;
 
+    if (prefersReducedMotion) {
+      typewriterTarget.textContent = typewriterText;
+      return;
+    }
+
     function typeChar() {
       if (typeIndex < typewriterText.length) {
         typewriterTarget.textContent += typewriterText.charAt(typeIndex);
@@ -371,9 +504,21 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   if (typewriterTarget) {
-    typewriterTarget.addEventListener('click', () => {
+    typewriterTarget.setAttribute('role', 'button');
+    typewriterTarget.setAttribute('tabindex', '0');
+    typewriterTarget.setAttribute('aria-label', 'Lewati animasi teks pembuka');
+
+    const skipTypewriter = () => {
       if (typeTimer) clearTimeout(typeTimer);
       typewriterTarget.textContent = typewriterText;
+    };
+
+    typewriterTarget.addEventListener('click', skipTypewriter);
+    typewriterTarget.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        skipTypewriter();
+      }
     });
   }
 
@@ -405,9 +550,20 @@ document.addEventListener('DOMContentLoaded', () => {
     if (statScore) statScore.textContent = `${AppState.quizScore} Pts`;
     if (statGlobal) statGlobal.textContent = `${globalPercent}%`;
 
+    const explorePercent = (AppState.exploredPhases.size / 5) * 100;
     if (cardDetektifBar) cardDetektifBar.style.width = `${(completedCount / 5) * 100}%`;
-    if (cardKuisBar) cardKuisBar.style.width = `${AppState.quizScore}%`;
-    if (cardJelajahBar) cardJelajahBar.style.width = '100%';
+    if (cardKuisBar) cardKuisBar.style.width = `${Math.min(100, AppState.quizScore)}%`;
+    if (cardJelajahBar) cardJelajahBar.style.width = `${explorePercent}%`;
+
+    [cardDetektifBar, cardKuisBar, cardJelajahBar].forEach(bar => {
+      if (!bar) return;
+      const parent = bar.parentElement;
+      if (!parent) return;
+      parent.setAttribute('role', 'progressbar');
+      parent.setAttribute('aria-valuemin', '0');
+      parent.setAttribute('aria-valuemax', '100');
+      parent.setAttribute('aria-valuenow', String(Math.round(parseFloat(bar.style.width) || 0)));
+    });
   }
 
   // ------------------------------------------------------------------------
@@ -420,10 +576,15 @@ document.addEventListener('DOMContentLoaded', () => {
   function renderPhaseTabs() {
     if (!phaseTabsContainer) return;
     phaseTabsContainer.innerHTML = '';
+    phaseTabsContainer.setAttribute('role', 'tablist');
+    phaseTabsContainer.setAttribute('aria-label', 'Pilih fase sejarah');
 
     ARCHIVE_DATA.phases.forEach((ph) => {
       const btn = document.createElement('button');
+      btn.type = 'button';
       btn.className = `phase-tab ${ph.id === AppState.activePhase ? 'active' : ''}`;
+      btn.setAttribute('role', 'tab');
+      btn.setAttribute('aria-selected', String(ph.id === AppState.activePhase));
       btn.innerHTML = `<span class="phase-num">${ph.id}</span> ${ph.title}`;
       btn.addEventListener('click', () => {
         AppState.activePhase = ph.id;
@@ -441,11 +602,29 @@ document.addEventListener('DOMContentLoaded', () => {
     const phase = ARCHIVE_DATA.phases.find(p => p.id === phaseId);
     if (!phase) return;
 
+    if (!AppState.exploredPhases.has(phaseId)) {
+      AppState.exploredPhases.add(phaseId);
+      AppState.save();
+      updateGlobalProgress();
+    }
+
     if (phaseInfoContainer) {
+      const refs = ARCHIVE_DATA.references && ARCHIVE_DATA.references.phases
+        ? ARCHIVE_DATA.references.phases[phase.id]
+        : null;
       phaseInfoContainer.innerHTML = `
-        <div class="section-label">FASE ${phase.id} · ${phase.period}</div>
-        <h3>${phase.title}</h3>
-        <p>${phase.description}</p>
+        <div class="phase-info-grid">
+          <div>
+            <div class="section-label">FASE ${phase.id} · ${phase.period}</div>
+            <h3>${phase.title}</h3>
+            <p>${phase.description}</p>
+            ${renderReferences(refs, 'Referensi Fase Ini')}
+          </div>
+          <figure class="phase-figure">
+            <img src="assets/images/fase-${phase.id}.svg" alt="Ilustrasi arsip untuk fase ${escapeHtml(phase.title)}, periode ${escapeHtml(phase.period)}" loading="lazy">
+            <figcaption>Ilustrasi vektor orisinal, bukan foto peristiwa.</figcaption>
+          </figure>
+        </div>
       `;
     }
 
@@ -479,10 +658,25 @@ document.addEventListener('DOMContentLoaded', () => {
         `;
 
         const card = item.querySelector('.timeline-card');
-        card.addEventListener('click', (e) => {
+        card.setAttribute('role', 'button');
+        card.setAttribute('tabindex', '0');
+        card.setAttribute('aria-expanded', 'false');
+        card.setAttribute('aria-label', `Baca catatan lengkap: ${ev.title}`);
+
+        const toggleEvent = (e) => {
           if (e.target.closest('.btn-zoom-map')) return;
-          card.classList.toggle('expanded');
+          const expanded = card.classList.toggle('expanded');
+          card.setAttribute('aria-expanded', String(expanded));
           if (window.ArchiveAudio) window.ArchiveAudio.playPaperFlip();
+        };
+
+        card.addEventListener('click', toggleEvent);
+        card.addEventListener('keydown', (e) => {
+          if (e.target.closest('.btn-zoom-map')) return;
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            toggleEvent(e);
+          }
         });
 
         const btnZoom = item.querySelector('.btn-zoom-map');
@@ -492,8 +686,8 @@ document.addEventListener('DOMContentLoaded', () => {
             const lat = parseFloat(btnZoom.getAttribute('data-lat'));
             const lng = parseFloat(btnZoom.getAttribute('data-lng'));
             if (AppState.mapInstance) {
-              AppState.mapInstance.flyTo([lat, lng], 6, { duration: 1.5 });
-              document.getElementById('map').scrollIntoView({ behavior: 'smooth' });
+              AppState.mapInstance.flyTo([lat, lng], 6, { duration: prefersReducedMotion ? 0 : 1.5 });
+              document.getElementById('map').scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth' });
             }
           });
         }
@@ -509,14 +703,22 @@ document.addEventListener('DOMContentLoaded', () => {
   // ------------------------------------------------------------------------
   function initOrRefreshMap() {
     const mapElement = document.getElementById('map');
+    const mapStatus = document.getElementById('map-status');
     if (!mapElement) return;
+
+    const showMapStatus = (message) => {
+      if (!mapStatus || mapStatus.textContent === message) return;
+      mapStatus.textContent = message;
+      mapStatus.classList.add('visible');
+    };
 
     if (!window.L) {
       mapElement.innerHTML = `
         <div style="padding: 40px; text-align: center; color: var(--tan);">
-          <p>⚠️ Peta interaktif sedang memuat modul spasial...</p>
+          <p>Peta interaktif tidak dapat dimuat. Periksa berkas assets/vendor/leaflet.</p>
         </div>
       `;
+      showMapStatus('Modul peta lokal tidak ditemukan. Garis waktu dan catatan arsip tetap dapat digunakan.');
       return;
     }
 
@@ -528,11 +730,21 @@ document.addEventListener('DOMContentLoaded', () => {
         maxZoom: 10
       });
 
-      L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+      const tileLayer = L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
         attribution: '&copy; CARTO &copy; OpenStreetMap',
         subdomains: 'abcd',
         maxZoom: 19
-      }).addTo(AppState.mapInstance);
+      });
+
+      let hadTileError = false;
+      tileLayer.on('tileerror', () => {
+        hadTileError = true;
+        showMapStatus('Peta dasar membutuhkan koneksi internet. Titik peristiwa dan catatan arsip tetap dapat dibaca.');
+      });
+      tileLayer.on('load', () => {
+        if (mapStatus && !hadTileError) mapStatus.classList.remove('visible');
+      });
+      tileLayer.addTo(AppState.mapInstance);
 
       renderMapFilterButtons();
       plotAllEventsOnMap();
@@ -622,10 +834,31 @@ document.addEventListener('DOMContentLoaded', () => {
   const wizardStepsEl = document.getElementById('wizard-steps');
   const comparePanelEl = document.getElementById('compare-panel');
   const wizardNavEl = document.getElementById('wizard-nav');
-  const MIN_REASON = 12; // panjang minimal alasan singkat (karakter)
+  const MIN_REASON = 30; // minimal alasan singkat: sebutkan penulis, waktu, dan tujuan
 
   function escapeHtml(str) {
     return String(str).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+  }
+
+  function renderReferences(refs, title = 'Referensi & Bacaan Lanjutan') {
+    if (!Array.isArray(refs) || !refs.length) return '';
+
+    const items = refs.map(ref => {
+      const label = typeof ref === 'string' ? ref : ref.label;
+      const rawUrl = typeof ref === 'object' && ref ? ref.url : null;
+      const safeUrl = rawUrl && /^https?:\/\//i.test(rawUrl) ? rawUrl : null;
+      const text = escapeHtml(label || '');
+      return `<li>${safeUrl
+        ? `<a href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer">${text}</a>`
+        : text}</li>`;
+    }).join('');
+
+    return `
+      <div class="references-block">
+        <h5>${escapeHtml(title)}</h5>
+        <ul>${items}</ul>
+      </div>
+    `;
   }
 
   function renderCaseSelector() {
@@ -677,9 +910,19 @@ document.addEventListener('DOMContentLoaded', () => {
           <h3>${currentCase.title}</h3>
           <p>${currentCase.intro}</p>
           <div style="margin-top: 10px; font-weight: 600; color: var(--brick); font-size: 0.9rem;">
-            Pertanyaan Kritis: "${currentCase.question}"
+            Pertanyaan Kritis: "${escapeHtml(currentCase.question)}"
           </div>
+          ${renderReferences(
+            ARCHIVE_DATA.references && ARCHIVE_DATA.references.cases
+              ? ARCHIVE_DATA.references.cases[currentCase.id]
+              : null,
+            'Referensi Kasus Ini'
+          )}
         </div>
+        <figure class="case-figure">
+          <img src="assets/images/fase-${currentCase.phaseId}.svg" alt="Ilustrasi arsip untuk ${escapeHtml(currentCase.title)}" loading="lazy">
+          <figcaption>Ilustrasi vektor orisinal, bukan foto peristiwa.</figcaption>
+        </figure>
       `;
     }
 
@@ -690,6 +933,10 @@ document.addEventListener('DOMContentLoaded', () => {
       currentCase.sources.forEach((src) => {
         const cardWrapper = document.createElement('div');
         cardWrapper.className = 'flip-card';
+        cardWrapper.setAttribute('role', 'button');
+        cardWrapper.setAttribute('tabindex', '0');
+        cardWrapper.setAttribute('aria-pressed', 'false');
+        cardWrapper.setAttribute('aria-label', `Balik kartu sumber: ${src.title}`);
         cardWrapper.innerHTML = `
           <div class="flip-card-inner">
             <!-- DEPAN KARTU -->
@@ -737,13 +984,25 @@ document.addEventListener('DOMContentLoaded', () => {
           </div>
         `;
 
-        cardWrapper.addEventListener('click', () => {
-          cardWrapper.classList.toggle('flipped');
+        const toggleFlip = () => {
+          const flipped = cardWrapper.classList.toggle('flipped');
+          cardWrapper.setAttribute('aria-pressed', String(flipped));
           if (window.ArchiveAudio) window.ArchiveAudio.playPaperFlip();
+        };
+
+        cardWrapper.addEventListener('click', toggleFlip);
+        cardWrapper.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            toggleFlip();
+          }
         });
 
-        // 3D Card Tilt Interaction on mouse move
+        // 3D Card Tilt Interaction on mouse move (hanya perangkat pointer presisi
+        // dan bila pengguna tidak meminta animasi dikurangi)
         cardWrapper.addEventListener('mousemove', (e) => {
+          if (prefersReducedMotion) return;
+          if (!window.matchMedia('(pointer: fine)').matches) return;
           if (cardWrapper.classList.contains('flipped')) return;
           const rect = cardWrapper.getBoundingClientRect();
           const x = e.clientX - rect.left - rect.width / 2;
@@ -778,7 +1037,7 @@ document.addEventListener('DOMContentLoaded', () => {
       ratingSectionContainer.innerHTML = `
         <h4>⚖️ Beri Penilaian: Seberapa Kredibel Setiap Sumber?</h4>
         <p class="text-muted" style="margin-bottom: 20px; font-size: 0.88rem;">
-          Seret penanda pada spektrum (kiri = sangat bias/meragukan, kanan = sangat kredibel &amp; teruji). Lalu tulis <strong>alasan singkat</strong> untuk setiap sumber: siapa penulisnya, kapan ditulis, dan untuk siapa.
+          Seret penanda pada spektrum (kiri = sangat bias/meragukan, kanan = sangat kredibel &amp; teruji). Lalu tulis <strong>alasan singkat</strong> (minimal ${MIN_REASON} karakter) untuk setiap sumber: siapa penulisnya, kapan ditulis, dan untuk siapa.
           <button type="button" class="link-btn" id="btn-reread-sources">↩ Lihat ulang kartu sumber</button>
         </p>
         <div class="rating-grid" id="rating-sliders-container"></div>
@@ -814,7 +1073,7 @@ document.addEventListener('DOMContentLoaded', () => {
           <div class="credibility-slider">
             <label>Penanda:</label>
             <div class="slider-wrap">
-              <input type="range" class="slider" min="0" max="100" value="${currentVal}" data-source-id="${src.id}" aria-label="Kredibilitas ${escapeHtml(src.title)}">
+              <input type="range" class="slider" min="0" max="100" value="${currentVal}" data-source-id="${src.id}" aria-label="Kredibilitas ${escapeHtml(src.title)}" aria-describedby="tag-${src.id} count-${src.id}" aria-valuetext="${currentVal} persen: ${escapeHtml(credDetails.label)}">
               <div class="slider-scale"><span>Propaganda</span><span>Perlu diuji</span><span>Berimbang</span><span>Kredibel</span></div>
             </div>
           </div>
@@ -837,6 +1096,7 @@ document.addEventListener('DOMContentLoaded', () => {
           const updated = getCredibilityDetails(val);
           tagDisplay.className = `credibility-level-tag ${updated.className}`;
           tagDisplay.textContent = updated.label;
+          slider.setAttribute('aria-valuetext', `${val} persen: ${updated.label}`);
 
           if (window.ArchiveAudio) window.ArchiveAudio.playTick();
         });
@@ -908,7 +1168,7 @@ document.addEventListener('DOMContentLoaded', () => {
     updateJourney();
 
     if (opts.scroll !== false && wizardStepsEl) {
-      wizardStepsEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      wizardStepsEl.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth', block: 'start' });
     }
   }
 
@@ -1026,7 +1286,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const headCells = sources.map(s => `<th scope="col">${escapeHtml(s.title)}</th>`).join('');
     const bodyRows = rows.map(r => `
-      <tr class="${r.differs ? 'differs' : ''}" tabindex="0">
+      <tr class="${r.differs ? 'differs' : ''}" tabindex="0" role="button" aria-pressed="false" aria-label="Tandai perbedaan pada baris ${r.label}">
         <th scope="row">${r.label}</th>
         ${sources.map(s => `<td>${r.cell(s)}</td>`).join('')}
       </tr>`).join('');
@@ -1056,7 +1316,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
     comparePanelEl.querySelectorAll('tbody tr').forEach(tr => {
       const mark = () => {
-        tr.classList.toggle('marked');
+        const marked = tr.classList.toggle('marked');
+        tr.setAttribute('aria-pressed', String(marked));
         if (window.ArchiveAudio) window.ArchiveAudio.playTick();
       };
       tr.addEventListener('click', mark);
@@ -1078,7 +1339,9 @@ document.addEventListener('DOMContentLoaded', () => {
       totalDiff += Math.abs(userVal - idealVal);
     });
     const maxDiff = currentCase.sources.length * 100;
-    return Math.max(65, Math.round(100 - (totalDiff / maxDiff) * 60));
+    // Skor 0-100: makin dekat penilaian pengguna dengan rekomendasi
+    // sejarawan, makin tinggi skornya. Tidak ada lagi nilai minimum palsu.
+    return Math.max(0, Math.min(100, Math.round(100 - (totalDiff / maxDiff) * 100)));
   }
 
   function submitCaseEvaluation(currentCase) {
@@ -1103,7 +1366,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (hint) hint.textContent = `Tulis alasan singkat (minimal ${MIN_REASON} karakter) untuk setiap sumber sebelum melanjutkan.`;
       if (window.ArchiveAudio) window.ArchiveAudio.playWrong();
       showToast('Alasan singkat untuk setiap sumber wajib diisi.');
-      firstInvalid.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      firstInvalid.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth', block: 'center' });
       firstInvalid.focus();
       return;
     }
@@ -1180,6 +1443,13 @@ document.addEventListener('DOMContentLoaded', () => {
         ${sourcesHtml}
       </div>
 
+      ${renderReferences(
+        ARCHIVE_DATA.references && ARCHIVE_DATA.references.cases
+          ? ARCHIVE_DATA.references.cases[currentCase.id]
+          : null,
+        'Sumber & Bacaan Lanjutan untuk Kasus Ini'
+      )}
+
       <div class="verdict-message">
         "${currentCase.verdict.lesson}"
       </div>
@@ -1199,7 +1469,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (animateScroll) {
       setTimeout(() => {
-        verdictPanelContainer.scrollIntoView({ behavior: 'smooth' });
+        verdictPanelContainer.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth' });
       }, 100);
     }
 
@@ -1210,7 +1480,7 @@ document.addEventListener('DOMContentLoaded', () => {
           AppState.activeCaseId = currentCase.id + 1;
           renderCaseSelector();
           renderCase(AppState.activeCaseId);
-          window.scrollTo({ top: 0, behavior: 'smooth' });
+          window.scrollTo({ top: 0, behavior: prefersReducedMotion ? 'auto' : 'smooth' });
         } else {
           showPage('page-skor');
         }
@@ -1236,41 +1506,64 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function renderQuizQuestion() {
     const questions = ARCHIVE_DATA.quizzes;
-    const currentQ = questions[AppState.quizCurrentIndex];
-    if (!currentQ) {
-      showPage('page-skor');
-      return;
-    }
+    if (!questions.length) return;
 
-    const progressPercent = ((AppState.quizCurrentIndex) / questions.length) * 100;
-    if (quizProgressFill) quizProgressFill.style.width = `${progressPercent}%`;
+    // Jangan pernah melewati batas indeks, termasuk saat state lama dimuat.
+    AppState.quizCurrentIndex = Math.min(
+      Math.max(0, AppState.quizCurrentIndex),
+      questions.length - 1
+    );
+
+    const currentQ = questions[AppState.quizCurrentIndex];
+    const existing = AppState.getQuizAnswer(currentQ.id);
+    const answered = !!existing;
+
+    const progressPercent = ((AppState.quizCurrentIndex + (answered ? 1 : 0)) / questions.length) * 100;
+    if (quizProgressFill) quizProgressFill.style.width = `${Math.min(100, progressPercent)}%`;
     if (quizCounterEl) quizCounterEl.textContent = `SOAL ${AppState.quizCurrentIndex + 1} DARI ${questions.length} · FASE ${currentQ.phase}`;
     if (quizTextEl) quizTextEl.textContent = currentQ.question;
-    if (quizImageTitle) quizImageTitle.textContent = `📷 Dokumen Arsip: ${currentQ.imageTitle}`;
 
-    // Gambar arsip opsional: isi field `image` (mis. "assets/images/marco-polo.jpg") pada soal di data.js
+    // Gambar arsip lokal. Field `image` opsional; jika tidak ada, gunakan
+    // ilustrasi fase sebagai fallback agar kuis tetap punya konteks visual.
+    const quizPhase = ARCHIVE_DATA.phases.find(p => p.id === currentQ.phase);
+    const fallbackLabel = quizPhase
+      ? `Ilustrasi Fase ${quizPhase.id}: ${quizPhase.title}`
+      : 'Ilustrasi fase sejarah';
+    const hasQuizImage = !!currentQ.image;
+    if (quizImageTitle) {
+      quizImageTitle.textContent = hasQuizImage
+        ? `📄 Dokumen Arsip: ${currentQ.imageTitle}`
+        : fallbackLabel;
+    }
+
     const quizImageEl = document.getElementById('quiz-image');
     if (quizImageEl) {
-      if (currentQ.image) {
-        quizImageEl.onerror = () => { quizImageEl.style.display = 'none'; };
-        quizImageEl.src = currentQ.image;
-        quizImageEl.alt = currentQ.imageTitle || 'Dokumen arsip';
-        quizImageEl.style.display = 'block';
-      } else {
-        quizImageEl.removeAttribute('src');
-        quizImageEl.style.display = 'none';
-      }
+      const imageSrc = currentQ.image || `assets/images/fase-${currentQ.phase}.svg`;
+      quizImageEl.onerror = () => { quizImageEl.style.display = 'none'; };
+      quizImageEl.src = imageSrc;
+      quizImageEl.alt = hasQuizImage
+        ? `Dokumen arsip: ${currentQ.imageTitle || 'dokumen sejarah'}`
+        : fallbackLabel;
+      quizImageEl.style.display = 'block';
     }
 
     if (quizFeedbackBanner) {
       quizFeedbackBanner.className = 'feedback-banner';
-      quizFeedbackBanner.style.display = 'none';
+      quizFeedbackBanner.style.display = answered ? 'block' : 'none';
       quizFeedbackBanner.textContent = '';
+      if (answered) {
+        quizFeedbackBanner.className = `feedback-banner ${existing.correct ? 'correct' : 'incorrect'} visible`;
+        quizFeedbackBanner.innerHTML = `<strong>${existing.correct ? 'Tepat Sekali!' : 'Kurang Tepat.'}</strong> ${escapeHtml(currentQ.explanation)}`;
+      }
     }
 
     if (btnNextQuestion) {
-      btnNextQuestion.style.display = 'none';
-      btnNextQuestion.textContent = AppState.quizCurrentIndex === questions.length - 1 ? 'Selesai & Lihat Skor Akhir' : 'Pertanyaan Selanjutnya ▶';
+      btnNextQuestion.style.display = answered ? 'inline-flex' : 'none';
+      if (AppState.quizCurrentIndex === questions.length - 1) {
+        btnNextQuestion.textContent = 'Selesai, Lihat Skor & Pembahasan';
+      } else {
+        btnNextQuestion.textContent = 'Pertanyaan Selanjutnya ▶';
+      }
     }
 
     if (quizAnswersContainer) {
@@ -1279,15 +1572,24 @@ document.addEventListener('DOMContentLoaded', () => {
 
       currentQ.options.forEach((opt, optIndex) => {
         const btn = document.createElement('button');
+        btn.type = 'button';
         btn.className = 'answer-btn';
         btn.innerHTML = `
           <div class="answer-letter">${letters[optIndex]}</div>
-          <div style="flex: 1;">${opt}</div>
+          <div style="flex: 1;">${escapeHtml(opt)}</div>
         `;
 
-        btn.addEventListener('click', () => {
-          handleQuizAnswer(currentQ, optIndex, btn);
-        });
+        if (answered) {
+          btn.classList.add('locked');
+          btn.disabled = true;
+          btn.setAttribute('aria-disabled', 'true');
+          if (optIndex === currentQ.correctIndex) btn.classList.add('correct');
+          if (optIndex === existing.selectedIndex && !existing.correct) btn.classList.add('incorrect');
+        } else {
+          btn.addEventListener('click', () => {
+            handleQuizAnswer(currentQ, optIndex, btn);
+          });
+        }
 
         quizAnswersContainer.appendChild(btn);
       });
@@ -1295,49 +1597,58 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function handleQuizAnswer(currentQ, selectedIndex, selectedBtn) {
+    // Satu soal hanya bisa dijawab sekali. Ini mencegah skor bertambah
+    // berulang saat halaman dimuat ulang atau soal dibuka kembali.
+    if (AppState.getQuizAnswer(currentQ.id)) return;
+
     const buttons = quizAnswersContainer.querySelectorAll('.answer-btn');
-    buttons.forEach(b => b.classList.add('locked'));
+    buttons.forEach(b => {
+      b.classList.add('locked');
+      b.disabled = true;
+      b.setAttribute('aria-disabled', 'true');
+    });
 
     const isCorrect = selectedIndex === currentQ.correctIndex;
-
-    if (isCorrect) {
-      selectedBtn.classList.add('correct');
-      AppState.quizScore += 10;
-      AppState.quizAnswers.push({ qId: currentQ.id, correct: true });
-      if (window.ArchiveAudio) window.ArchiveAudio.playSuccess();
-
-      if (quizFeedbackBanner) {
-        quizFeedbackBanner.className = 'feedback-banner correct visible';
-        quizFeedbackBanner.innerHTML = `<strong>Tepat Sekali!</strong> ${currentQ.explanation}`;
-      }
-    } else {
-      selectedBtn.classList.add('incorrect');
-      if (buttons[currentQ.correctIndex]) {
-        buttons[currentQ.correctIndex].classList.add('correct');
-      }
-      AppState.quizAnswers.push({ qId: currentQ.id, correct: false });
-      if (window.ArchiveAudio) window.ArchiveAudio.playWrong();
-
-      if (quizFeedbackBanner) {
-        quizFeedbackBanner.className = 'feedback-banner incorrect visible';
-        quizFeedbackBanner.innerHTML = `<strong>Kurang Tepat.</strong> ${currentQ.explanation}`;
-      }
+    selectedBtn.classList.add(isCorrect ? 'correct' : 'incorrect');
+    if (!isCorrect && buttons[currentQ.correctIndex]) {
+      buttons[currentQ.correctIndex].classList.add('correct');
     }
 
+    AppState.quizAnswers = AppState.quizAnswers
+      .filter(a => a.qId !== currentQ.id)
+      .concat({ qId: currentQ.id, selectedIndex, correct: isCorrect });
+    AppState.recalculateQuizScore();
     AppState.save();
+
+    if (window.ArchiveAudio) {
+      if (isCorrect) window.ArchiveAudio.playSuccess();
+      else window.ArchiveAudio.playWrong();
+    }
+
+    if (quizFeedbackBanner) {
+      quizFeedbackBanner.className = `feedback-banner ${isCorrect ? 'correct' : 'incorrect'} visible`;
+      quizFeedbackBanner.style.display = 'block';
+      quizFeedbackBanner.innerHTML = `<strong>${isCorrect ? 'Tepat Sekali!' : 'Kurang Tepat.'}</strong> ${escapeHtml(currentQ.explanation)}`;
+    }
+
     updateGlobalProgress();
 
     if (btnNextQuestion) {
       btnNextQuestion.style.display = 'inline-flex';
+      btnNextQuestion.textContent = AppState.quizCurrentIndex === ARCHIVE_DATA.quizzes.length - 1
+        ? 'Selesai, Lihat Skor & Pembahasan'
+        : 'Pertanyaan Selanjutnya ▶';
     }
   }
 
   if (btnNextQuestion) {
     btnNextQuestion.addEventListener('click', () => {
-      AppState.quizCurrentIndex++;
-      if (AppState.quizCurrentIndex < ARCHIVE_DATA.quizzes.length) {
+      if (AppState.quizCurrentIndex < ARCHIVE_DATA.quizzes.length - 1) {
+        AppState.quizCurrentIndex++;
+        AppState.save();
         renderQuizQuestion();
       } else {
+        AppState.save();
         showPage('page-skor');
       }
     });
@@ -1351,6 +1662,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const badgeLabel = document.getElementById('badge-label');
     const finalScoreValue = document.getElementById('final-total-score');
     const scoreCasesVal = document.getElementById('score-cases-val');
+    const scoreExploreVal = document.getElementById('score-explore-val');
     const scoreQuizVal = document.getElementById('score-quiz-val');
     const recommendationText = document.getElementById('score-recommendation-text');
 
@@ -1358,7 +1670,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const quizPts = AppState.quizScore;
     const targetPercent = updateGlobalProgress();
 
-    if (scoreCasesVal) scoreCasesVal.textContent = `${completedCasesCount} dari 5 Kasus Selesai (${completedCasesCount * 20} Poin)`;
+    if (scoreCasesVal) scoreCasesVal.textContent = `${completedCasesCount} dari 5 Kasus Selesai`;
+    if (scoreExploreVal) scoreExploreVal.textContent = `${AppState.exploredPhases.size} dari 5 Fase Dibaca`;
     if (scoreQuizVal) scoreQuizVal.textContent = `${quizPts} Poin (dari 100)`;
 
     // Rincian skor tiap kasus
@@ -1375,16 +1688,25 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Animasi Hitung Angka Total Skor
     if (finalScoreValue) {
-      let currentVal = 0;
-      const stepDuration = 1200 / Math.max(1, targetPercent);
-      const counterTimer = setInterval(() => {
-        currentVal++;
-        finalScoreValue.textContent = currentVal;
-        if (currentVal >= targetPercent) {
-          clearInterval(counterTimer);
-          finalScoreValue.textContent = targetPercent;
-        }
-      }, stepDuration);
+      if (AppState.scoreCounterTimer) {
+        clearInterval(AppState.scoreCounterTimer);
+        AppState.scoreCounterTimer = null;
+      }
+      if (targetPercent <= 0) {
+        finalScoreValue.textContent = '0';
+      } else {
+        let currentVal = 0;
+        const stepDuration = 1200 / targetPercent;
+        AppState.scoreCounterTimer = setInterval(() => {
+          currentVal++;
+          finalScoreValue.textContent = currentVal;
+          if (currentVal >= targetPercent) {
+            clearInterval(AppState.scoreCounterTimer);
+            AppState.scoreCounterTimer = null;
+            finalScoreValue.textContent = targetPercent;
+          }
+        }, stepDuration);
+      }
     }
 
     // Tentukan Lencana Kehormatan
@@ -1409,20 +1731,31 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Rekomendasi Personal
     if (recommendationText) {
-      const unfinishedPhases = [];
+      const unfinishedCases = [];
       for (let i = 1; i <= 5; i++) {
         if (!AppState.completedCases.has(i)) {
-          unfinishedPhases.push(`Fase ${i}`);
+          unfinishedCases.push(`Kasus ${i}`);
         }
       }
 
-      if (unfinishedPhases.length > 0) {
+      const unexploredPhases = [];
+      for (let i = 1; i <= 5; i++) {
+        if (!AppState.exploredPhases.has(i)) {
+          unexploredPhases.push(`Fase ${i}`);
+        }
+      }
+
+      if (unfinishedCases.length > 0) {
         recommendationText.innerHTML = `
-          Anda masih memiliki berkas yang belum diselidiki di: <strong>${unfinishedPhases.join(', ')}</strong>. Buka kembali mode Detektif Sumber untuk melengkapi investigasi arsip Anda!
+          Anda masih memiliki berkas yang belum diselidiki di: <strong>${unfinishedCases.join(', ')}</strong>. Buka kembali mode Detektif Sumber untuk melengkapi investigasi arsip Anda!
+        `;
+      } else if (unexploredPhases.length > 0) {
+        recommendationText.innerHTML = `
+          Kasus detektif sudah lengkap. Namun fase <strong>${unexploredPhases.join(', ')}</strong> belum Anda jelajahi. Buka Mode Jelajah untuk membaca konteks dan referensi sejarahnya.
         `;
       } else if (quizPts < 80) {
         recommendationText.innerHTML = `
-          Semua kasus detektif sudah Anda selesaikan! Namun skor kuis literasi Anda (${quizPts}/100) masih dapat ditingkatkan. Pelajari kembali catatan di Mode Jelajah untuk memperdalam konteks sejarah.
+          Semua kasus detektif dan fase jelajah sudah Anda selesaikan! Namun skor kuis literasi Anda (${quizPts}/100) masih dapat ditingkatkan. Baca pembahasan kuis di bawah dan pelajari kembali catatan di Mode Jelajah.
         `;
       } else {
         recommendationText.innerHTML = `
@@ -1430,10 +1763,80 @@ document.addEventListener('DOMContentLoaded', () => {
         `;
       }
     }
+
+    renderQuizReview();
+  }
+
+  function renderQuizReview() {
+    const container = document.getElementById('score-quiz-review');
+    if (!container) return;
+
+    const answeredCount = AppState.quizAnswers.length;
+    const correctCount = AppState.quizAnswers.filter(a => a.correct).length;
+
+    if (!answeredCount) {
+      container.innerHTML = `
+        <h4>Pembahasan Kuis Literasi</h4>
+        <p class="text-muted" style="font-size: 0.86rem;">
+          Belum ada soal yang dijawab. Buka Mode Kuis untuk mulai menguji pemahaman sumber sejarah Anda.
+        </p>
+      `;
+      return;
+    }
+
+    const items = ARCHIVE_DATA.quizzes.map((q, idx) => {
+      const answer = AppState.getQuizAnswer(q.id);
+      const status = !answer ? 'Belum dijawab' : answer.correct ? 'Benar' : 'Salah';
+      const statusClass = !answer ? 'pending' : answer.correct ? 'correct' : 'incorrect';
+      const chosen = answer && Number.isInteger(answer.selectedIndex) && q.options[answer.selectedIndex] !== undefined
+        ? q.options[answer.selectedIndex]
+        : '(belum dijawab)';
+
+      return `
+        <details class="quiz-review-item ${statusClass}">
+          <summary>
+            <span class="review-question">${idx + 1}. ${escapeHtml(q.question)}</span>
+            <span class="review-status">${status}</span>
+          </summary>
+          <div class="review-body">
+            <p><strong>Jawaban Anda:</strong> ${escapeHtml(chosen)}</p>
+            <p><strong>Jawaban yang benar:</strong> ${escapeHtml(q.options[q.correctIndex])}</p>
+            <p><strong>Penjelasan:</strong> ${escapeHtml(q.explanation)}</p>
+          </div>
+        </details>
+      `;
+    }).join('');
+
+    container.innerHTML = `
+      <h4>Pembahasan Kuis Literasi</h4>
+      <p class="text-muted" style="font-size: 0.86rem; margin-bottom: 14px;">
+        ${answeredCount} dari ${ARCHIVE_DATA.quizzes.length} soal terjawab, ${correctCount} benar.
+        Buka tiap soal untuk membaca alasan jawaban yang tepat.
+      </p>
+      <div class="quiz-review-list">${items}</div>
+    `;
+  }
+
+  function renderMenuReferences() {
+    const container = document.getElementById('menu-references');
+    if (!container) return;
+    const refs = ARCHIVE_DATA.references ? ARCHIVE_DATA.references.general : null;
+    container.innerHTML = `
+      <h4>Sumber, Bacaan Lanjutan &amp; Kredit</h4>
+      <p class="text-muted" style="font-size: 0.86rem;">
+        Materi sejarah di situs ini disusun untuk latihan literasi sumber. Selalu periksa sumber primer dan bacaan akademik sebelum mengutipnya dalam tugas.
+      </p>
+      ${renderReferences(refs, 'Referensi Umum')}
+      <p class="asset-credit">
+        Ilustrasi gambar dibuat sebagai vektor orisinal (bukan foto peristiwa). Efek suara dihasilkan secara prosedural dengan Web Audio API.
+      </p>
+    `;
   }
 
   // Efek Perayaan Confetti di Halaman Skor
   function triggerConfetti() {
+    if (prefersReducedMotion) return;
+
     const confettiContainer = document.createElement('div');
     confettiContainer.style.position = 'fixed';
     confettiContainer.style.inset = '0';
@@ -1497,6 +1900,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   renderPhaseTabs();
+  renderMenuReferences();
   updateGlobalProgress();
   updateJourney();
 });

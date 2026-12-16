@@ -2495,3 +2495,258 @@ body.journey-on .page:not(#page-intro) { margin-top: 38px; }
 .slider-wrap .slider { width: 100%; }
 .menu-card:has(> .roman) { padding-top: 50px; }
 .menu-card .roman { top: 10px; }
+
+/* ==========================================================================
+   PERBAIKAN AKSESIBILITAS, ASET, REFERENSI & PEMBAHASAN KUIS
+   ========================================================================== */
+
+/* Skip link: hanya tampil saat menerima fokus keyboard */
+.skip-link {
+  position: fixed;
+  top: 10px;
+  left: 10px;
+  z-index: 6000;
+  padding: 10px 16px;
+  background: var(--near-black);
+  color: var(--cream-white);
+  font-weight: 700;
+  border-radius: 6px;
+  text-decoration: none;
+  transform: translateY(-150%);
+  transition: transform var(--transition-fast);
+}
+.skip-link:focus {
+  transform: translateY(0);
+}
+
+.noscript-warning {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 7000;
+  padding: 14px 20px;
+  background: var(--brick);
+  color: var(--cream-white);
+  text-align: center;
+  font-weight: 600;
+}
+
+a:focus-visible,
+button:focus-visible,
+[tabindex]:focus-visible,
+textarea:focus-visible,
+input:focus-visible,
+summary:focus-visible {
+  outline: 3px solid var(--brick);
+  outline-offset: 3px;
+}
+
+/* Ilustrasi lokal untuk fase dan kasus */
+.phase-info-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 260px;
+  gap: 26px;
+  align-items: start;
+}
+.phase-figure,
+.case-figure {
+  margin: 0;
+  padding: 8px;
+  background: var(--cream-white);
+  border: 1px solid var(--border-tan);
+  border-radius: 8px;
+  box-shadow: 0 4px 16px var(--shadow-warm);
+}
+.phase-figure img,
+.case-figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 4px;
+}
+.phase-figure figcaption,
+.case-figure figcaption {
+  padding: 7px 4px 2px;
+  font-size: 0.68rem;
+  line-height: 1.45;
+  color: var(--text-muted);
+  text-align: center;
+}
+.case-figure {
+  width: 230px;
+  flex-shrink: 0;
+  align-self: flex-start;
+}
+
+/* Blok referensi dan sitasi */
+.references-section {
+  max-width: 1040px;
+  width: 100%;
+  margin: 28px auto 0;
+  padding: 24px 28px;
+  background: var(--cream-white);
+  border: 1px solid var(--border-tan);
+  border-left: 4px solid var(--brick);
+  border-radius: 0 10px 10px 0;
+  text-align: left;
+}
+.references-section h4 {
+  font-size: 1.1rem;
+  color: var(--near-black);
+  margin-bottom: 6px;
+}
+.references-block {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--border-tan);
+  text-align: left;
+}
+.references-block h5 {
+  font-family: var(--font-sans);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--brick);
+  margin-bottom: 6px;
+}
+.references-block ul {
+  padding-left: 18px;
+  margin: 0;
+}
+.references-block li {
+  font-size: 0.8rem;
+  line-height: 1.55;
+  color: var(--text-muted);
+  margin-bottom: 4px;
+}
+.references-block a {
+  color: var(--brick);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.references-block a:hover { color: var(--brick-dark); }
+.asset-credit {
+  margin-top: 12px;
+  font-size: 0.74rem;
+  color: var(--text-muted);
+  font-style: italic;
+}
+
+/* Pembahasan kuis di halaman skor */
+.quiz-review {
+  margin-top: 28px;
+  padding: 24px 26px;
+  background: var(--cream-white);
+  border: 1px solid var(--border-tan);
+  border-radius: 10px;
+  text-align: left;
+}
+.quiz-review h4 {
+  font-size: 1.1rem;
+  color: var(--near-black);
+  margin-bottom: 4px;
+}
+.quiz-review-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.quiz-review-item {
+  border: 1px solid var(--border-tan);
+  border-left: 4px solid var(--tan);
+  border-radius: 6px;
+  background: var(--parchment);
+  overflow: hidden;
+}
+.quiz-review-item.correct { border-left-color: #3c7a4a; }
+.quiz-review-item.incorrect { border-left-color: var(--brick); }
+.quiz-review-item.pending { border-left-color: var(--tan); }
+.quiz-review-item summary {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  cursor: pointer;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--text-body);
+  list-style: none;
+}
+.quiz-review-item summary::-webkit-details-marker { display: none; }
+.quiz-review-item summary::before {
+  content: '+';
+  flex-shrink: 0;
+  width: 18px;
+  font-weight: 800;
+  color: var(--brick);
+}
+.quiz-review-item[open] summary::before { content: '−'; }
+.review-question { flex: 1; }
+.review-status {
+  flex-shrink: 0;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+.quiz-review-item.correct .review-status { color: #3c7a4a; }
+.quiz-review-item.incorrect .review-status { color: var(--brick); }
+.review-body {
+  padding: 0 14px 14px 44px;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+.review-body p { margin-bottom: 6px; }
+.review-body strong { color: var(--text-body); }
+
+/* Status peta saat tile tidak dapat dimuat */
+.map-status {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 12px;
+  z-index: 500;
+  display: none;
+  padding: 10px 14px;
+  border-radius: 6px;
+  background: rgba(28, 26, 21, 0.92);
+  color: var(--cream-white);
+  font-size: 0.78rem;
+  line-height: 1.5;
+  pointer-events: none;
+}
+.map-status.visible { display: block; }
+
+/* Fokus kartu sumber dan kartu peristiwa */
+.flip-card:focus-visible,
+.timeline-card:focus-visible {
+  outline: 3px solid var(--brick);
+  outline-offset: 4px;
+}
+.flip-card:focus-visible .flip-card-front {
+  box-shadow: 0 8px 30px var(--shadow-deep);
+}
+
+/* Mobile: ilustrasi & referensi tetap terbaca */
+@media (max-width: 768px) {
+  .phase-info-grid { grid-template-columns: 1fr; }
+  .phase-figure { max-width: 420px; }
+  .case-figure { width: 100%; max-width: 360px; }
+  .references-section { padding: 20px; }
+  .quiz-review { padding: 20px 16px; }
+}
+
+/* Hormati preferensi pengguna yang meminta animasi dikurangi */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+  .hero-particles-canvas { display: none; }
+  .flip-card-inner { transition: none; }
+}

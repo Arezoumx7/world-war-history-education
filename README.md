@@ -1,100 +1,87 @@
-# 📜 Jejak Perang: Detektif Sumber WW2
+# Jejak Perang: Detektif Sumber WW2
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![HTML5](https://img.shields.io/badge/HTML5-E34F26?style=flat&logo=html5&logoColor=white)](https://developer.mozilla.org/en-US/docs/Web/Guide/HTML/HTML5)
-[![CSS3](https://img.shields.io/badge/CSS3-1572B6?style=flat&logo=css3&logoColor=white)](https://developer.mozilla.org/en-US/docs/Web/CSS)
-[![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=flat&logo=javascript&logoColor=black)](https://developer.mozilla.org/en-US/docs/Web/JavaScript)
-[![Leaflet](https://img.shields.io/badge/Leaflet-199900?style=flat&logo=leaflet&logoColor=white)](https://leafletjs.com/)
+Aplikasi web interaktif untuk pembelajaran sejarah Perang Dunia II dan literasi sumber sejarah. Pengguna berperan sebagai peneliti arsip baru di Balai Arsip Perang: membaca garis waktu, memeriksa dokumen yang saling bertentangan, menilai kredibilitas sumber, lalu menguji pemahaman melalui kuis.
 
----
+Proyek ini sepenuhnya statis (HTML, CSS, JavaScript) dan dapat dijalankan tanpa proses build.
 
-## 🔍 Tentang Proyek
-Dalam pembelajaran sejarah konvensional, siswa kerap diminta sekadar menghafal tanggal pertempuran dan nama tokoh. **Jejak Perang: Detektif Sumber WW2** mengubah paradigma tersebut:
-Pengguna berperan sebagai **peneliti arsip baru** di *Balai Arsip Perang*. Tugas utama pengguna bukan hanya mengetahui apa yang terjadi, tetapi **menguji kebenaran sumber** yang saling bertentangan:
-- Membedakan **Sumber Primer** (kesaksian saksi mata, buku harian, telegram dinas) dan **Sumber Sekunder** (analisis sejarawan, kajian retrospektif).
-- Mengenali **Propaganda & Bias Pengarang** (misal: sensor fasis militer pendudukan Jepang vs catatan korban riil).
-- Menilai kredibilitas dokumen menggunakan parameter: *Siapa yang menulis? Kapan ditulis? Untuk siapa ditujukan? Dan apa motif di baliknya?*
+## Fitur Utama
 
----
+- **Mode Jelajah**: garis waktu 5 fase, catatan arsip, ilustrasi lokal, referensi per fase, dan peta Leaflet dengan filter peristiwa.
+- **Mode Detektif Sumber**: 5 kasus investigasi, kartu sumber 3D, tabel perbandingan, slider kredibilitas, alasan wajib, dan putusan sejarawan.
+- **Mode Kuis**: 10 soal pilihan ganda, umpan balik instan, jawaban terkunci setelah dipilih, serta pembahasan di halaman skor.
+- **Progres & Skor**: progres global berbobot (Jelajah 20%, Kasus 40%, Kuis 40%), rincian skor kasus, lencana, dan rekomendasi personal.
+- **Audio prosedural**: efek ketikan, klik, kartu, benar/salah, dan ambient menggunakan Web Audio API tanpa berkas MP3.
+- **Aksesibilitas**: skip link, landmark, fokus yang terlihat, navigasi keyboard, pengumuman status, dukungan `prefers-reduced-motion`, dan label ARIA pada kontrol interaktif.
+- **Aset lokal**: Leaflet, ilustrasi fase, ikon, dan favicon disimpan di repositori. Peta dasar tetap memerlukan koneksi internet; jika tile gagal dimuat, aplikasi menampilkan status dan konten lain tetap dapat digunakan.
 
-## 🏛️ Fitur Utama & Modul Pembelajaran
+## Menjalankan Proyek
 
-### 1. 🎞️ Layar Intro & Monolog Mesin Tik
-- Suasana tematik arsip sepia vintage dengan efek partikel kanvas debu melayang (*floating archive dust particles*).
-- Monolog interaktif dari Arsiparis Senior dengan efek suara ketikan mesin tik mekanik.
-- Peringatan sensitivitas konten sejarah (*Holocaust*, kekerasan perang, kerja paksa).
+Cara paling aman adalah memakai server lokal:
 
-### 2. 🗺️ Mode Jelajah (Garis Waktu & Peta Interaktif)
-- Garis waktu 5 fase sejarah lengkap:
-  1. **Jalan Menuju Perang (1919–1939):** Dari Perjanjian Versailles hingga Pakta Molotov-Ribbentrop.
-  2. **Perang di Eropa (1939–1945):** Blitzkrieg, Evakuasi Dunkirk, hingga Pertempuran Stalingrad.
-  3. **Pasifik & Asia (1941–1945):** Pearl Harbor, Kapitulasi Kalijati, Pendudukan Jepang & Tragedi Romusha di Indonesia.
-  4. **Dampak Kemanusiaan:** Konferensi Wannsee, Holocaust, dan bencana kelaparan warga sipil.
-  5. **Akhir Perang & Pascaperang:** Bom atom Hiroshima-Nagasaki, Proklamasi Kemerdekaan RI 17 Agustus 1945, Piagam PBB, dan Sidang Nuremberg.
-- Kartu peristiwa akordeon interaktif yang membuka catatan arsip mendalam.
-- Integrasi **Peta Dunia Leaflet** dengan tema kartografi vintage dan filter per fase sejarah.
-
-### 3. 🔍 Mode Detektif Sumber (Inti Proyek)
-- **5 Kasus Investigasi Dokumen Khusus** (1 kasus untuk tiap fase sejarah).
-- **3D Flip Card**: Klik kartu untuk membalik dokumen dan membedah konteks penulis, tujuan penerbitan, dan bias politik di baliknya.
-- **Slider Kredibilitas Interaktif (0–100%)**: Uji kredibilitas dengan indikator level realtime (*Propaganda*, *Perlu Diuji*, *Berimbang*, *Kredibel*).
-- **Laporan Putusan Sejarawan (*Verdict*)**: Ulasan objektif dan netral mengapa angka atau laporan bisa berbeda antar dokumen tanpa menghakimi pengguna.
-
-### 4. ✍️ Mode Kuis Evaluasi Literasi
-- 10 butir pertanyaan pilihan ganda yang menguji nalar kritis dan pemahaman sejarah.
-- Dilengkapi animasi getar (*shake*) untuk jawaban salah dan kilau hijau (*pulse glow*) untuk jawaban benar.
-- Ulasan penjelasan edukatif instan per butir soal.
-
-### 5. 🎖️ Lencana Kehormatan & Analisis Kemampuan
-- Pemberian lencana dinamis beranimasi stempel cap lilin:
-  - 📜 *Peneliti Arsip Pratama*
-  - 🔍 *Detektif Sumber Mahir*
-  - 🎖️ *Arsiparis Utama WW2*
-- Rekomendasi personal fase arsip yang perlu dikaji ulang.
-- Animasi penghitung skor dinamis dan efek konfeti perayaan.
-
-### 6. 🔊 Mesin Audio Prosedural (Web Audio API)
-- Menggunakan generator gelombang suara sintetis bawaan peramban (tanpa ketergantungan file MP3 eksternal):
-  - Ketukan tuts mesin tik
-  - Pembalik kertas (*paper rustle / card flip*)
-  - Klik UI vintage & gesekan slider
-  - *Chime* keberhasilan dan nada koreksi
-- Kontrol *Mute / Unmute* global.
-
----
-
-## 🧭 Alur Sesuai Storyboard
-
-**Perjalanan 5 tahap** (penanda di bawah navbar): Pembuka → Penjelajahan → Kasus Detektif → Pengungkapan → Penutup.
-
-- **Pembuka:** intro + *Briefing Arsiparis* (cara memeriksa sumber: siapa, kapan, untuk siapa).
-- **Tiga jalur (menu):** I Jelajah · II Detektif Sumber · III Quiz.
-- **Detektif Sumber** berjalan dalam 4 langkah: **Baca Sumber** (kartu berdampingan, bisa dibalik) → **Bandingkan** (tabel jenis, tahun, klaim, angka) → **Beri Penilaian** (penanda kredibilitas + alasan singkat wajib) → **Dapat Penjelasan** (penjelasan netral + skor kasus).
-- **Penutup:** lencana, rincian skor per kasus, dan rekomendasi.
-
-**Menambah gambar arsip pada Quiz:** simpan gambar di `assets/images/`, lalu tambahkan field `image: "assets/images/nama-file.jpg"` pada soal di `assets/js/data.js`. Soal tanpa `image` tetap menampilkan judul dokumen.
-
----
-
-## 🛠️ Struktur Direktori
-
-```text
-Projek_Tekmul_Akhit/
-├── index.html                  # Antarmuka web utama
-├── PROJECT_CHECKLIST.md        # Lembar kontrol checklist proyek multimedia
-├── README.md                   # Dokumentasi lengkap repositori
-├── .gitignore                  # Berkas filter git
-└── assets/
-    ├── css/
-    │   └── style.css           # Styling vintage, variabel CSS, & animasi responsif
-    ├── js/
-    │   ├── data.js             # Basis data sejarah, kasus investigasi, & soal kuis
-    │   ├── audio.js            # Generator efek suara Web Audio API
-    │   └── app.js              # State manager, navigasi, partikel kanvas, & logika kuis
-    ├── images/                 # Direktori aset gambar
-    └── audio/                  # Direktori aset audio
+```bash
+python -m http.server 8000
 ```
 
----
+Lalu buka `http://localhost:8000`.
 
+Alternatif: gunakan ekstensi Live Server di VS Code, atau buka `index.html` langsung. Membuka file langsung umumnya berfungsi, tetapi server lokal lebih konsisten untuk pemuatan aset dan localStorage.
 
+## Struktur Direktori
+
+```text
+world-war-history-education/
+├── index.html
+├── README.md
+├── PROJECT_CHECKLIST.md
+├── LICENSE
+└── assets/
+    ├── css/
+    │   └── style.css
+    ├── js/
+    │   ├── data.js          # fase, kasus, kuis
+    │   ├── references.js    # referensi per fase dan per kasus
+    │   ├── audio.js         # mesin audio Web Audio API
+    │   └── app.js           # state, navigasi, timeline, kasus, kuis, peta
+    ├── images/              # ilustrasi fase dan favicon
+    └── vendor/
+        └── leaflet/         # Leaflet lokal + gambar kontrol
+```
+
+## Cara Menambah Gambar Kuis
+
+Simpan gambar di `assets/images/`, lalu tambahkan field `image` pada soal di `assets/js/data.js`:
+
+```js
+image: "assets/images/nama-file.jpg"
+```
+
+Soal tanpa field `image` akan memakai ilustrasi fase sebagai fallback.
+
+## Catatan Data dan Hak Cipta
+
+- Seluruh ilustrasi fase adalah gambar SVG orisinal yang dibuat untuk proyek ini, bukan foto peristiwa.
+- Teks sejarah disusun ulang untuk tujuan edukasi. Referensi bacaan tersedia di `assets/js/references.js` dan ditampilkan di dalam aplikasi.
+- Peta memakai tile CARTO/OpenStreetMap dengan atribusi yang tampil di peta. Ketersediaan tile bergantung pada layanan eksternal.
+
+## Pengujian
+
+Pemeriksaan sintaks JavaScript:
+
+```bash
+node --check assets/js/app.js
+node --check assets/js/audio.js
+node --check assets/js/data.js
+node --check assets/js/references.js
+```
+
+Smoke test manual yang disarankan:
+
+1. Buka Mode Jelajah dan pastikan 5 fase, ilustrasi, dan referensi tampil.
+2. Selesaikan satu kasus detektif; pastikan alasan minimal 30 karakter divalidasi dan skor kasus muncul.
+3. Jawab satu soal kuis, muat ulang halaman, lalu pastikan jawaban tetap terkunci dan skor tidak bertambah dua kali.
+4. Buka halaman skor dan periksa pembahasan kuis.
+5. Uji navigasi keyboard, menu mobile, tombol mute, dan mode `prefers-reduced-motion`.
+
+## Lisensi
+
+MIT. Lihat `LICENSE`.

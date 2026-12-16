@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" role="img" aria-labelledby="title desc">
+  <title id="title">Ilustrasi arsip Fase 5: Akhir Perang dan Pascaperang</title>
+  <desc id="desc">Ilustrasi dokumen arsip dengan burung merpati, bola dunia, dan lembar piagam perdamaian.</desc>
+  <rect width="1200" height="675" fill="#F2EAD8"/>
+  <g opacity=".3" stroke="#D8C9A8" stroke-width="1">
+    <path d="M0 90h1200M0 180h1200M0 270h1200M0 360h1200M0 450h1200M0 540h1200"/>
+    <path d="M90 0v675M180 0v675M270 0v675M360 0v675M450 0v675M540 0v675M630 0v675M720 0v675M810 0v675M900 0v675M990 0v675M1080 0v675"/>
+  </g>
+  <rect x="0" y="0" width="26" height="675" fill="#3C6B5A"/>
+  <text x="72" y="88" fill="#3C6B5A" font-family="Georgia, serif" font-size="22" font-weight="700" letter-spacing="5">BALAI ARSIP SEJARAH</text>
+  <text x="72" y="128" fill="#6B5F48" font-family="Arial, sans-serif" font-size="17" letter-spacing="3">DOKUMEN FASE 05 / 05</text>
+  <text x="760" y="240" fill="#D8C9A8" font-family="Georgia, serif" font-size="250" font-weight="700">1945</text>
+  <text x="72" y="300" fill="#1C1A15" font-family="Georgia, serif" font-size="54" font-weight="700">Akhir &amp; Pascaperang</text>
+  <text x="72" y="348" fill="#3C6B5A" font-family="Arial, sans-serif" font-size="24" font-weight="700" letter-spacing="4">1945 — 1949</text>
+  <g transform="translate(72 398)" fill="none" stroke="#3C6B5A" stroke-width="3">
+    <circle cx="120" cy="110" r="90"/>
+    <path d="M30 110h180M120 20c38 35 58 66 58 90s-20 55-58 90c-38-35-58-66-58-90s20-55 58-90z"/>
+    <path d="M56 55c40 20 88 20 128 0M56 165c40-20 88-20 128 0"/>
+    <path d="M220 140c28-40 62-54 100-46-22 8-34 20-42 38 16-4 28-2 40 6-34 2-62 18-80 44-6-20-12-34-18-42z" fill="#3C6B5A" opacity=".8"/>
+  </g>
+  <g transform="translate(440 425) rotate(-3)">
+    <rect width="360" height="205" rx="4" fill="#FAF6EE" stroke="#A89778" stroke-width="2"/>
+    <path d="M0 38h360" stroke="#A89778" stroke-width="2"/>
+    <text x="20" y="27" fill="#3C6B5A" font-family="Arial, sans-serif" font-size="13" font-weight="700" letter-spacing="2">PIAGAM &amp; PUTUSAN AKHIR</text>
+    <g fill="#A89778">
+      <rect x="20" y="58" width="250" height="7" rx="3"/>
+      <rect x="20" y="78" width="310" height="7" rx="3"/>
+      <rect x="20" y="98" width="280" height="7" rx="3"/>
+      <rect x="20" y="118" width="320" height="7" rx="3"/>
+      <rect x="20" y="138" width="210" height="7" rx="3"/>
+      <rect x="20" y="158" width="290" height="7" rx="3"/>
+    </g>
+    <circle cx="320" cy="150" r="34" fill="none" stroke="#3C6B5A" stroke-width="3"/>
+    <text x="320" y="157" fill="#3C6B5A" font-family="Arial, sans-serif" font-size="14" font-weight="700" text-anchor="middle">1945</text>
+  </g>
+  <text x="72" y="635" fill="#6B5F48" font-family="Arial, sans-serif" font-size="14" letter-spacing="2">ILUSTRASI VEKTOR ORISINAL — BUKAN FOTO PERISTIWA</text>
+</svg>
