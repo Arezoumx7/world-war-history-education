@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" role="img" aria-labelledby="title desc">
+  <title id="title">Meneliti arsip</title>
+  <desc id="desc">Kaca pembesar di atas dokumen tua dengan empat pertanyaan kritis: siapa, kapan, untuk siapa, dan motif.</desc>
+  <rect width="1200" height="675" fill="#F2EAD8"/>
+  <g opacity=".3" stroke="#D8C9A8" stroke-width="1"><path d="M0 90h1200M0 180h1200M0 270h1200M0 360h1200M0 450h1200M0 540h1200M90 0v675M180 0v675M270 0v675M360 0v675M450 0v675M540 0v675M630 0v675M720 0v675M810 0v675M900 0v675M990 0v675M1080 0v675"/></g>
+
+  <g transform="translate(130 120) rotate(-3)"><rect width="520" height="440" fill="#FAF6EE" stroke="#6B5F48" stroke-width="3"/>
+    <rect x="40" y="40" width="260" height="22" fill="#1C1A15"/>
+    <rect x="40" y="90" width="380" height="7" fill="#A89778"/><rect x="40" y="118" width="440" height="7" fill="#A89778"/><rect x="40" y="146" width="440" height="7" fill="#A89778"/><rect x="40" y="174" width="440" height="7" fill="#A89778"/><rect x="40" y="202" width="380" height="7" fill="#A89778"/><rect x="40" y="230" width="440" height="7" fill="#A89778"/><rect x="40" y="258" width="440" height="7" fill="#A89778"/><rect x="40" y="286" width="440" height="7" fill="#A89778"/><rect x="40" y="314" width="380" height="7" fill="#A89778"/><rect x="40" y="342" width="440" height="7" fill="#A89778"/>
+    <g transform="translate(360 330) rotate(-8)"><circle r="46" fill="none" stroke="#8A2A1F" stroke-width="5"/><text y="6" text-anchor="middle" fill="#8A2A1F" font-family="Arial, sans-serif" font-size="15" font-weight="700" letter-spacing="2">ARSIP</text></g>
+  </g>
+  <g transform="translate(470 330)" fill="none" stroke="#1C1A15" stroke-width="12" stroke-linecap="round"><circle r="82" fill="#FAF6EE" fill-opacity=".55"/><path d="M58 58l95 95"/></g>
+  <g transform="translate(820 140)"><rect width="320" height="64" rx="4" fill="#FAF6EE" stroke="#A89778" stroke-width="2"/><rect width="10" height="64" fill="#8A2A1F"/><text x="30" y="39" fill="#1C1A15" font-family="Arial, sans-serif" font-size="19" font-weight="700" letter-spacing="2">SIAPA PENULISNYA?</text></g><path d="M640 172H810" stroke="#A89778" stroke-width="2" stroke-dasharray="6 6"/><g transform="translate(820 230)"><rect width="320" height="64" rx="4" fill="#FAF6EE" stroke="#A89778" stroke-width="2"/><rect width="10" height="64" fill="#8A2A1F"/><text x="30" y="39" fill="#1C1A15" font-family="Arial, sans-serif" font-size="19" font-weight="700" letter-spacing="2">KAPAN DITULIS?</text></g><path d="M640 262H810" stroke="#A89778" stroke-width="2" stroke-dasharray="6 6"/><g transform="translate(820 320)"><rect width="320" height="64" rx="4" fill="#FAF6EE" stroke="#A89778" stroke-width="2"/><rect width="10" height="64" fill="#8A2A1F"/><text x="30" y="39" fill="#1C1A15" font-family="Arial, sans-serif" font-size="19" font-weight="700" letter-spacing="2">UNTUK SIAPA?</text></g><path d="M640 352H810" stroke="#A89778" stroke-width="2" stroke-dasharray="6 6"/><g transform="translate(820 410)"><rect width="320" height="64" rx="4" fill="#FAF6EE" stroke="#A89778" stroke-width="2"/><rect width="10" height="64" fill="#8A2A1F"/><text x="30" y="39" fill="#1C1A15" font-family="Arial, sans-serif" font-size="19" font-weight="700" letter-spacing="2">APA MOTIFNYA?</text></g><path d="M640 442H810" stroke="#A89778" stroke-width="2" stroke-dasharray="6 6"/>
+  <rect x="0" y="0" width="26" height="675" fill="#8A2A1F"/>
+  <text x="62" y="52" fill="#8A2A1F" font-family="Georgia, serif" font-size="20" font-weight="700" letter-spacing="5">BALAI ARSIP SEJARAH</text>
+  <text x="62" y="80" fill="#6B5F48" font-family="Arial, sans-serif" font-size="15" letter-spacing="3">ILUSTRASI SOAL 10 / 10</text>
+  <rect x="62" y="598" width="1076" height="2" fill="#A89778"/>
+  <text x="62" y="632" fill="#1C1A15" font-family="Georgia, serif" font-size="26" font-weight="700">Penyelidikan Arsip Dokumen Sejarah</text>
+  <text x="1138" y="632" text-anchor="end" fill="#8A2A1F" font-family="Arial, sans-serif" font-size="18" font-weight="700" letter-spacing="3">4 PERTANYAAN KRITIS</text>
+  <text x="62" y="655" fill="#6B5F48" font-family="Arial, sans-serif" font-size="12" letter-spacing="1">Ilustrasi orisinal untuk proyek edukasi, bukan foto atau reproduksi arsip asli.</text>
+</svg>

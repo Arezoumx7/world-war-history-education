@@ -712,6 +712,79 @@ document.addEventListener('DOMContentLoaded', () => {
       mapStatus.classList.add('visible');
     };
 
+    const progressEl = document.getElementById('map-progress');
+    const progressFill = progressEl ? progressEl.querySelector('.map-progress-fill') : null;
+    const showTileProgress = (visible) => {
+      if (progressEl) progressEl.classList.toggle('visible', visible);
+    };
+    const setTileProgress = (ratio) => {
+      if (progressFill) progressFill.style.width = `${Math.round(Math.max(0, Math.min(1, ratio)) * 100)}%`;
+    };
+
+    const attachTileProgress = (layer) => {
+      let started = 0;
+      let finished = 0;
+      let hideTimer = null;
+      layer.on('tileloadstart', () => {
+        started++;
+        if (hideTimer) { clearTimeout(hideTimer); hideTimer = null; }
+        showTileProgress(true);
+        setTileProgress(started ? finished / started : 0);
+      });
+      const finishTile = () => {
+        finished++;
+        setTileProgress(started ? finished / started : 1);
+        if (finished >= started) {
+          if (hideTimer) clearTimeout(hideTimer);
+          hideTimer = setTimeout(() => {
+            showTileProgress(false);
+            setTileProgress(0);
+            started = 0;
+            finished = 0;
+          }, 350);
+        }
+      };
+      layer.on('tileload', finishTile);
+      layer.on('tileerror', finishTile);
+    };
+
+    const setupTileLayer = () => {
+      const addLayer = (url, options, isFallback) => {
+        const layer = L.tileLayer(url, options);
+        attachTileProgress(layer);
+        let errorCount = 0;
+
+        layer.on('tileerror', () => {
+          errorCount++;
+          // Jika tile primer gagal, coba penyedia cadangan sekali.
+          if (!isFallback && errorCount >= 2) {
+            AppState.mapInstance.removeLayer(layer);
+            addLayer(
+              'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',
+              { attribution: 'Tiles &copy; Esri &mdash; Source: Esri, DeLorme, NAVTEQ', maxZoom: 19 },
+              true
+            );
+            return;
+          }
+          if (isFallback) {
+            showMapStatus('Peta dasar membutuhkan koneksi internet. Titik peristiwa dan catatan arsip tetap dapat dibaca.');
+          }
+        });
+
+        layer.on('load', () => {
+          if (mapStatus && (isFallback || errorCount === 0)) mapStatus.classList.remove('visible');
+        });
+
+        layer.addTo(AppState.mapInstance);
+      };
+
+      addLayer(
+        'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+        { attribution: '&copy; OpenStreetMap contributors', subdomains: 'abc', maxZoom: 19 },
+        false
+      );
+    };
+
     if (!window.L) {
       mapElement.innerHTML = `
         <div style="padding: 40px; text-align: center; color: var(--tan);">
@@ -730,21 +803,7 @@ document.addEventListener('DOMContentLoaded', () => {
         maxZoom: 10
       });
 
-      const tileLayer = L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
-        attribution: '&copy; CARTO &copy; OpenStreetMap',
-        subdomains: 'abcd',
-        maxZoom: 19
-      });
-
-      let hadTileError = false;
-      tileLayer.on('tileerror', () => {
-        hadTileError = true;
-        showMapStatus('Peta dasar membutuhkan koneksi internet. Titik peristiwa dan catatan arsip tetap dapat dibaca.');
-      });
-      tileLayer.on('load', () => {
-        if (mapStatus && !hadTileError) mapStatus.classList.remove('visible');
-      });
-      tileLayer.addTo(AppState.mapInstance);
+      setupTileLayer();
 
       renderMapFilterButtons();
       plotAllEventsOnMap();
@@ -1529,23 +1588,48 @@ document.addEventListener('DOMContentLoaded', () => {
     const fallbackLabel = quizPhase
       ? `Ilustrasi Fase ${quizPhase.id}: ${quizPhase.title}`
       : 'Ilustrasi fase sejarah';
-    const hasQuizImage = !!currentQ.image;
-    if (quizImageTitle) {
-      quizImageTitle.textContent = hasQuizImage
-        ? `📄 Dokumen Arsip: ${currentQ.imageTitle}`
-        : fallbackLabel;
-    }
-
+    // imageTitle selalu tampil bila ada, baik untuk gambar khusus soal maupun
+    // untuk ilustrasi fase (fallback); awalan membedakan jenis gambarnya.
+    const customSrc = currentQ.image || '';
+    const phaseSrc = `assets/images/fase-${currentQ.phase}.svg`;
     const quizImageEl = document.getElementById('quiz-image');
-    if (quizImageEl) {
-      const imageSrc = currentQ.image || `assets/images/fase-${currentQ.phase}.svg`;
-      quizImageEl.onerror = () => { quizImageEl.style.display = 'none'; };
-      quizImageEl.src = imageSrc;
-      quizImageEl.alt = hasQuizImage
-        ? `Dokumen arsip: ${currentQ.imageTitle || 'dokumen sejarah'}`
-        : fallbackLabel;
+
+    const applyQuizImageCaption = (usingFallback) => {
+      const title = currentQ.imageTitle || '';
+      const prefix = usingFallback ? '🗂️ Ilustrasi Fase' : '📄 Ilustrasi Arsip';
+      if (quizImageTitle) {
+        quizImageTitle.textContent = title
+          ? (usingFallback && quizPhase
+              ? `${prefix} ${quizPhase.id}: ${title}`
+              : `${prefix}: ${title}`)
+          : (usingFallback ? fallbackLabel : '📷 Dokumen Arsip Terkait');
+      }
+      if (quizImageEl) {
+        quizImageEl.alt = (!usingFallback && currentQ.imageAlt)
+          ? currentQ.imageAlt
+          : (title ? `${usingFallback ? fallbackLabel + ' — ' : 'Ilustrasi arsip: '}${title}` : fallbackLabel);
+      }
+    };
+
+    const showQuizImage = (src, usingFallback) => {
+      if (!quizImageEl) { applyQuizImageCaption(usingFallback); return; }
+      applyQuizImageCaption(usingFallback);
+      quizImageEl.onerror = () => {
+        if (!usingFallback) {
+          // Gambar khusus soal gagal dimuat -> pakai ilustrasi fase.
+          showQuizImage(phaseSrc, true);
+        } else {
+          // Fallback pun gagal: sembunyikan gambar, judul tetap tampil.
+          quizImageEl.onerror = null;
+          quizImageEl.style.display = 'none';
+        }
+      };
       quizImageEl.style.display = 'block';
-    }
+      quizImageEl.src = src;
+    };
+
+    if (customSrc) showQuizImage(customSrc, false);
+    else showQuizImage(phaseSrc, true);
 
     if (quizFeedbackBanner) {
       quizFeedbackBanner.className = 'feedback-banner';

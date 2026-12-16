@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" role="img" aria-labelledby="title desc">
+  <title id="title">Monumen dan data korban</title>
+  <desc id="desc">Monumen bintang dengan api abadi di kiri dan diagram batang yang membandingkan 7 juta dengan 26,6 juta korban.</desc>
+  <rect width="1200" height="675" fill="#F2EAD8"/>
+  <g opacity=".3" stroke="#D8C9A8" stroke-width="1"><path d="M0 90h1200M0 180h1200M0 270h1200M0 360h1200M0 450h1200M0 540h1200M90 0v675M180 0v675M270 0v675M360 0v675M450 0v675M540 0v675M630 0v675M720 0v675M810 0v675M900 0v675M990 0v675M1080 0v675"/></g>
+
+  <g transform="translate(80 120)">
+    <rect x="70" y="330" width="240" height="40" fill="#A89778"/><rect x="100" y="290" width="180" height="40" fill="#6B5F48"/>
+    <path d="M150 290V120l40-60 40 60v170z" fill="#FAF6EE" stroke="#6B5F48" stroke-width="3"/>
+    <path d="M190 20l9 22h24l-19 14 7 22-21-13-21 13 7-22-19-14h24z" fill="#8A2A1F" transform="translate(0 -8)"/>
+    <g transform="translate(190 210)"><path d="M0 40c-28-8-30-40-10-60-2 18 8 22 10 8 12 12 18 28 0 52z" fill="#8A2A1F"/><path d="M0 40c-12-4-14-18-4-28 0 8 4 10 4 4 6 6 8 14 0 24z" fill="#E8C766"/></g>
+  </g>
+  <line x1="470" y1="500" x2="1130" y2="500" stroke="#6B5F48" stroke-width="3"/>
+  <text x="470" y="140" fill="#6B5F48" font-family="Arial, sans-serif" font-size="15" letter-spacing="3">ESTIMASI KORBAN TEWAS UNI SOVIET (JUTA)</text>
+  <rect x="540" y="423" width="160" height="77" fill="#A89778"/>
+  <rect x="860" y="207" width="160" height="293" fill="#8A2A1F"/>
+  <text x="620" y="409" text-anchor="middle" fill="#1C1A15" font-family="Georgia, serif" font-size="34" font-weight="700">7</text>
+  <text x="940" y="193" text-anchor="middle" fill="#1C1A15" font-family="Georgia, serif" font-size="34" font-weight="700">26,6</text>
+  <text x="620" y="530" text-anchor="middle" fill="#6B5F48" font-family="Arial, sans-serif" font-size="16" letter-spacing="2">PENGUMUMAN 1946</text>
+  <text x="940" y="530" text-anchor="middle" fill="#6B5F48" font-family="Arial, sans-serif" font-size="16" letter-spacing="2">RISET PASCA-SOVIET</text>
+  <rect x="0" y="0" width="26" height="675" fill="#8A2A1F"/>
+  <text x="62" y="52" fill="#8A2A1F" font-family="Georgia, serif" font-size="20" font-weight="700" letter-spacing="5">BALAI ARSIP SEJARAH</text>
+  <text x="62" y="80" fill="#6B5F48" font-family="Arial, sans-serif" font-size="15" letter-spacing="3">ILUSTRASI SOAL 08 / 10</text>
+  <rect x="62" y="598" width="1076" height="2" fill="#A89778"/>
+  <text x="62" y="632" fill="#1C1A15" font-family="Georgia, serif" font-size="26" font-weight="700">Monumen Peringatan Perang Patriotik</text>
+  <text x="1138" y="632" text-anchor="end" fill="#8A2A1F" font-family="Arial, sans-serif" font-size="18" font-weight="700" letter-spacing="3">7 JUTA VS 26,6 JUTA</text>
+  <text x="62" y="655" fill="#6B5F48" font-family="Arial, sans-serif" font-size="12" letter-spacing="1">Ilustrasi orisinal untuk proyek edukasi, bukan foto atau reproduksi arsip asli.</text>
+</svg>

@@ -1025,7 +1025,39 @@ p { font-size: 1rem; color: var(--text-body); }
   z-index: 5;
 }
 
-#map { height: 100%; width: 100%; }
+#map {
+  height: 100%;
+  width: 100%;
+  background:
+    linear-gradient(rgba(168, 151, 120, 0.16) 1px, transparent 1px) 0 0 / 48px 48px,
+    linear-gradient(90deg, rgba(168, 151, 120, 0.16) 1px, transparent 1px) 0 0 / 48px 48px,
+    #EFE6D2;
+}
+
+/* Indikator progres pemuatan tile peta */
+.map-progress {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  z-index: 650;
+  overflow: hidden;
+  background: rgba(28, 26, 21, 0.18);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+
+.map-progress.visible { opacity: 1; }
+
+.map-progress-fill {
+  display: block;
+  width: 0%;
+  height: 100%;
+  background: linear-gradient(90deg, var(--brick), #D9A05B);
+  transition: width 0.18s ease;
+}
 
 /* Map Z-Index Conflict Fix */
 .leaflet-control-container .leaflet-top,

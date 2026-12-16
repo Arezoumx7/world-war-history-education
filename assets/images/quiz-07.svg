@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" role="img" aria-labelledby="title desc">
+  <title id="title">Vila tepi danau</title>
+  <desc id="desc">Vila tiga lantai bergaya klasik di tepi danau dengan pepohonan, jendela menyala, dan taman.</desc>
+  <rect width="1200" height="675" fill="#F2EAD8"/>
+  <g opacity=".3" stroke="#D8C9A8" stroke-width="1"><path d="M0 90h1200M0 180h1200M0 270h1200M0 360h1200M0 450h1200M0 540h1200M90 0v675M180 0v675M270 0v675M360 0v675M450 0v675M540 0v675M630 0v675M720 0v675M810 0v675M900 0v675M990 0v675M1080 0v675"/></g>
+
+  <rect x="26" y="100" width="1174" height="260" fill="#CFC9B8" opacity=".5"/>
+  <g fill="#6B5F48" opacity=".7"><g transform="translate(60 400)"><rect x="-4" y="-10" width="8" height="30"/><path d="M0 -150l-45 100h90z"/><path d="M0 -110l-55 90h110z"/></g><g transform="translate(165 400)"><rect x="-4" y="-10" width="8" height="30"/><path d="M0 -150l-45 100h90z"/><path d="M0 -110l-55 90h110z"/></g><g transform="translate(1110 400)"><rect x="-4" y="-10" width="8" height="30"/><path d="M0 -150l-45 100h90z"/><path d="M0 -110l-55 90h110z"/></g><g transform="translate(1215 400)"><rect x="-4" y="-10" width="8" height="30"/><path d="M0 -150l-45 100h90z"/><path d="M0 -110l-55 90h110z"/></g></g>
+  <path d="M200 440V250l60-50h520l60 50v190z" fill="#FAF6EE" stroke="#6B5F48" stroke-width="3"/>
+  <path d="M180 252l80-70h520l80 70z" fill="#8A2A1F"/>
+  <g fill="#F2EAD8" stroke="#6B5F48" stroke-width="2"><rect x="240" y="270" width="52" height="70"/><rect x="240" y="365" width="52" height="70"/><rect x="340" y="270" width="52" height="70"/><rect x="340" y="365" width="52" height="70"/><rect x="440" y="270" width="52" height="70"/><rect x="440" y="365" width="52" height="70"/><rect x="540" y="270" width="52" height="70"/><rect x="540" y="365" width="52" height="70"/><rect x="640" y="270" width="52" height="70"/><rect x="640" y="365" width="52" height="70"/><rect x="740" y="270" width="52" height="70"/><rect x="740" y="365" width="52" height="70"/></g>
+  <g fill="#E8C766" opacity=".9"><rect x="343" y="273" width="46" height="64"/><rect x="443" y="273" width="46" height="64"/><rect x="643" y="273" width="46" height="64"/></g>
+  <rect x="470" y="380" width="60" height="60" fill="#1C1A15"/>
+  <rect x="26" y="440" width="1174" height="30" fill="#D8C9A8"/>
+  <path d="M26 470h1174v128H26z" fill="#9DB0AE" opacity=".6"/>
+  <g stroke="#FAF6EE" stroke-width="3" opacity=".8" fill="none"><path d="M120 510q30-10 60 0t60 0M500 540q30-10 60 0t60 0M860 505q30-10 60 0t60 0"/></g>
+  <rect x="0" y="0" width="26" height="675" fill="#8A2A1F"/>
+  <text x="62" y="52" fill="#8A2A1F" font-family="Georgia, serif" font-size="20" font-weight="700" letter-spacing="5">BALAI ARSIP SEJARAH</text>
+  <text x="62" y="80" fill="#6B5F48" font-family="Arial, sans-serif" font-size="15" letter-spacing="3">ILUSTRASI SOAL 07 / 10</text>
+  <rect x="62" y="598" width="1076" height="2" fill="#A89778"/>
+  <text x="62" y="632" fill="#1C1A15" font-family="Georgia, serif" font-size="26" font-weight="700">Vila Pertemuan Konferensi Wannsee</text>
+  <text x="1138" y="632" text-anchor="end" fill="#8A2A1F" font-family="Arial, sans-serif" font-size="18" font-weight="700" letter-spacing="3">20 JANUARI 1942</text>
+  <text x="62" y="655" fill="#6B5F48" font-family="Arial, sans-serif" font-size="12" letter-spacing="1">Ilustrasi orisinal untuk proyek edukasi, bukan foto atau reproduksi arsip asli.</text>
+</svg>

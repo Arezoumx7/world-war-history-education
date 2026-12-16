@@ -8,9 +8,9 @@ Proyek ini sepenuhnya statis (HTML, CSS, JavaScript) dan dapat dijalankan tanpa 
 
 - **Mode Jelajah**: garis waktu 5 fase, catatan arsip, ilustrasi lokal, referensi per fase, dan peta Leaflet dengan filter peristiwa.
 - **Mode Detektif Sumber**: 5 kasus investigasi, kartu sumber 3D, tabel perbandingan, slider kredibilitas, alasan wajib, dan putusan sejarawan.
-- **Mode Kuis**: 10 soal pilihan ganda, umpan balik instan, jawaban terkunci setelah dipilih, serta pembahasan di halaman skor.
+- **Mode Kuis**: 10 soal pilihan ganda, masing-masing dengan ilustrasi sendiri dan keterangan gambar (`imageTitle`), umpan balik instan, jawaban terkunci setelah dipilih, serta pembahasan di halaman skor.
 - **Progres & Skor**: progres global berbobot (Jelajah 20%, Kasus 40%, Kuis 40%), rincian skor kasus, lencana, dan rekomendasi personal.
-- **Audio prosedural**: efek ketikan, klik, kartu, benar/salah, dan ambient menggunakan Web Audio API tanpa berkas MP3.
+- **Audio prosedural**: efek ketikan, klik, kartu, benar/salah, serta suara latar (ambient: dengung rendah dan desir angin yang sangat pelan) menggunakan Web Audio API tanpa berkas MP3. Ambient mulai setelah interaksi pertama, berhenti saat tombol mute ditekan atau tab disembunyikan, dan mengikuti preferensi mute yang tersimpan.
 - **Aksesibilitas**: skip link, landmark, fokus yang terlihat, navigasi keyboard, pengumuman status, dukungan `prefers-reduced-motion`, dan label ARIA pada kontrol interaktif.
 - **Aset lokal**: Leaflet, ilustrasi fase, ikon, dan favicon disimpan di repositori. Peta dasar tetap memerlukan koneksi internet; jika tile gagal dimuat, aplikasi menampilkan status dan konten lain tetap dapat digunakan.
 
@@ -42,24 +42,28 @@ world-war-history-education/
     │   ├── references.js    # referensi per fase dan per kasus
     │   ├── audio.js         # mesin audio Web Audio API
     │   └── app.js           # state, navigasi, timeline, kasus, kuis, peta
-    ├── images/              # ilustrasi fase dan favicon
+    ├── images/              # ilustrasi fase (fase-N.svg), ilustrasi soal (quiz-NN.svg), favicon
     └── vendor/
         └── leaflet/         # Leaflet lokal + gambar kontrol
 ```
 
-## Cara Menambah Gambar Kuis
+## Gambar Kuis
 
-Simpan gambar di `assets/images/`, lalu tambahkan field `image` pada soal di `assets/js/data.js`:
+Setiap soal di `assets/js/data.js` memiliki tiga field gambar:
 
 ```js
-image: "assets/images/nama-file.jpg"
+imageTitle: "Insiden Jembatan Marco Polo (1937)",  // keterangan di bawah gambar
+image: "assets/images/quiz-01.svg",                 // opsional
+imageAlt: "Deskripsi gambar untuk pembaca layar."   // opsional, dipakai sebagai alt
 ```
 
-Soal tanpa field `image` akan memakai ilustrasi fase sebagai fallback.
+- `imageTitle` selalu tampil bila ada. Awalan keterangan membedakan jenis gambar: "Ilustrasi Arsip" untuk gambar khusus soal, "Ilustrasi Fase N" untuk fallback.
+- Bila `image` kosong atau gagal dimuat, aplikasi memakai `assets/images/fase-N.svg`. Bila itu juga gagal, gambar disembunyikan tetapi `imageTitle` tetap tampil.
+- Untuk mengganti ilustrasi dengan foto arsip domain publik, taruh berkasnya di `assets/images/`, ubah `image`, dan catat sumber serta lisensinya di bagian "Catatan Data dan Hak Cipta". Sumber yang lazim: Wikimedia Commons, Library of Congress, US National Archives, dan Imperial War Museums (cek lisensi tiap berkas).
 
 ## Catatan Data dan Hak Cipta
 
-- Seluruh ilustrasi fase adalah gambar SVG orisinal yang dibuat untuk proyek ini, bukan foto peristiwa.
+- Seluruh ilustrasi fase (`fase-N.svg`) dan ilustrasi soal kuis (`quiz-NN.svg`) adalah gambar SVG orisinal yang dibuat untuk proyek ini, bukan foto atau reproduksi arsip asli. Setiap ilustrasi soal memuat catatan tersebut pada gambarnya.
 - Teks sejarah disusun ulang untuk tujuan edukasi. Referensi bacaan tersedia di `assets/js/references.js` dan ditampilkan di dalam aplikasi.
 - Peta memakai tile CARTO/OpenStreetMap dengan atribusi yang tampil di peta. Ketersediaan tile bergantung pada layanan eksternal.
 
@@ -78,9 +82,9 @@ Smoke test manual yang disarankan:
 
 1. Buka Mode Jelajah dan pastikan 5 fase, ilustrasi, dan referensi tampil.
 2. Selesaikan satu kasus detektif; pastikan alasan minimal 30 karakter divalidasi dan skor kasus muncul.
-3. Jawab satu soal kuis, muat ulang halaman, lalu pastikan jawaban tetap terkunci dan skor tidak bertambah dua kali.
+3. Buka Mode Kuis dan pastikan tiap soal menampilkan gambar serta keterangan `imageTitle`. Jawab satu soal kuis, muat ulang halaman, lalu pastikan jawaban tetap terkunci dan skor tidak bertambah dua kali.
 4. Buka halaman skor dan periksa pembahasan kuis.
-5. Uji navigasi keyboard, menu mobile, tombol mute, dan mode `prefers-reduced-motion`.
+5. Tekan tombol mute: suara latar harus berhenti dan kembali saat diaktifkan lagi. Uji navigasi keyboard, menu mobile, tombol mute, dan mode `prefers-reduced-motion`.
 
 ## Lisensi
 

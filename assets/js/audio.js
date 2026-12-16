@@ -33,10 +33,18 @@ class ArchiveSoundEngine {
       if (this.ctx && this.ctx.state === 'suspended') {
         this.ctx.resume().catch(() => {});
       }
+      this.startAmbient();
     };
 
     ['pointerdown', 'keydown', 'touchstart'].forEach(eventName => {
       document.addEventListener(eventName, unlock, { once: true, passive: true });
+    });
+
+    // Hemat baterai: jeda ambient saat tab disembunyikan, lanjutkan saat kembali.
+    document.addEventListener('visibilitychange', () => {
+      if (!this.ctx || !this.isAmbientPlaying) return;
+      if (document.hidden) this.ctx.suspend().catch(() => {});
+      else if (!this.isMuted) this.ctx.resume().catch(() => {});
     });
   }
 
@@ -57,10 +65,107 @@ class ArchiveSoundEngine {
     this.isMuted = !this.isMuted;
     localStorage.setItem('jejak_perang_muted', this.isMuted);
 
-    if (this.ambientGain) {
-      this.ambientGain.gain.setValueAtTime(this.isMuted ? 0 : 0.04, this.ctx ? this.ctx.currentTime : 0);
+    if (this.isMuted) {
+      this.stopAmbient();
+    } else {
+      // Dipanggil dari klik tombol, jadi AudioContext boleh dibuat/dilanjutkan.
+      this.startAmbient();
     }
     return this.isMuted;
+  }
+
+  // 0. Suara Latar (Ambient): ruang arsip yang sepi.
+  // Dengung rendah (dua osilator sedikit tidak selaras) + desir angin
+  // (noise berfilter low-pass dengan LFO lambat). Dibuat prosedural, tanpa MP3.
+  startAmbient() {
+    if (this.isMuted || this.isAmbientPlaying) return;
+    this.initContext();
+    if (!this.ctx) return;
+
+    try {
+      const ctx = this.ctx;
+      const t = ctx.currentTime;
+      const nodes = [];
+
+      const master = ctx.createGain();
+      master.gain.setValueAtTime(0, t);
+      master.gain.linearRampToValueAtTime(0.04, t + 3); // fade-in halus
+      master.connect(ctx.destination);
+      this.ambientGain = master;
+
+      // Dengung rendah
+      [55, 55.7, 82.4].forEach((freq, i) => {
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, t);
+        g.gain.setValueAtTime(i === 2 ? 0.25 : 0.5, t);
+        osc.connect(g);
+        g.connect(master);
+        osc.start(t);
+        nodes.push(osc);
+      });
+
+      // Desir angin: noise 4 detik yang diulang
+      const len = ctx.sampleRate * 4;
+      const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+      const noise = ctx.createBufferSource();
+      noise.buffer = buf;
+      noise.loop = true;
+
+      const lp = ctx.createBiquadFilter();
+      lp.type = 'lowpass';
+      lp.frequency.setValueAtTime(380, t);
+      lp.Q.setValueAtTime(0.7, t);
+
+      const windGain = ctx.createGain();
+      windGain.gain.setValueAtTime(0.35, t);
+
+      const lfo = ctx.createOscillator();
+      const lfoDepth = ctx.createGain();
+      lfo.type = 'sine';
+      lfo.frequency.setValueAtTime(0.07, t); // satu siklus ~14 detik
+      lfoDepth.gain.setValueAtTime(160, t);
+      lfo.connect(lfoDepth);
+      lfoDepth.connect(lp.frequency);
+
+      noise.connect(lp);
+      lp.connect(windGain);
+      windGain.connect(master);
+      noise.start(t);
+      lfo.start(t);
+      nodes.push(noise, lfo);
+
+      this.ambientNode = nodes;
+      this.isAmbientPlaying = true;
+    } catch (e) {
+      this.isAmbientPlaying = false;
+    }
+  }
+
+  stopAmbient() {
+    if (!this.isAmbientPlaying || !this.ctx) return;
+
+    const nodes = this.ambientNode || [];
+    const master = this.ambientGain;
+    this.isAmbientPlaying = false;
+    this.ambientNode = null;
+    this.ambientGain = null;
+
+    try {
+      const t = this.ctx.currentTime;
+      if (master) {
+        master.gain.cancelScheduledValues(t);
+        master.gain.setValueAtTime(master.gain.value, t);
+        master.gain.linearRampToValueAtTime(0, t + 0.4);
+      }
+      setTimeout(() => {
+        nodes.forEach(n => { try { n.stop(); } catch (e) {} });
+        if (master) { try { master.disconnect(); } catch (e) {} }
+      }, 500);
+    } catch (e) {}
   }
 
   // 1. Suara Ketukan Mesin Tik (Typewriter Strike)

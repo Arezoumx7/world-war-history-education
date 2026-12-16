@@ -621,6 +621,8 @@ const ARCHIVE_DATA = {
       phase: 1,
       question: "Mengapa banyak sejarawan di Tiongkok dan Asia menganggap Perang Dunia II sebenarnya telah dimulai pada tahun 1937, bukan 1939?",
       imageTitle: "Insiden Jembatan Marco Polo (1937)",
+      image: "assets/images/quiz-01.svg",
+      imageAlt: "Ilustrasi jembatan batu berlengkung banyak di atas sungai di bawah bulan sabit, dengan asap di kejauhan, menggambarkan Insiden Jembatan Marco Polo 1937.",
       options: [
         "Karena Adolf Hitler telah menyerang Paris pada tahun 1937",
         "Karena pertempuran skala penuh dan pembantaian massal oleh militer Jepang di Tiongkok telah meletus sejak Insiden Jembatan Marco Polo 1937",
@@ -635,6 +637,8 @@ const ARCHIVE_DATA = {
       phase: 1,
       question: "Di bawah ini, manakah yang merupakan ciri utama dari sebuah 'Sumber Primer' dalam penelitian sejarah?",
       imageTitle: "Katalog Arsip Bersejarah",
+      image: "assets/images/quiz-02.svg",
+      imageAlt: "Ilustrasi lemari arsip berlaci dengan kartu indeks berlabel Primer dan Sekunder serta kaca pembesar.",
       options: [
         "Buku pelajaran sejarah modern yang ditulis oleh peneliti pada tahun 2024",
         "Artikel ensiklopedia online Wikipedia yang merangkum peristiwa masa lalu",
@@ -649,6 +653,8 @@ const ARCHIVE_DATA = {
       phase: 2,
       question: "Mengapa pidato radio Winston Churchill mengenai 'Keajaiban Dunkirk' (1940) tidak bisa ditelan mentah-mentah sebagai kebenaran taktis militer seutuhnya?",
       imageTitle: "Evakuasi Pasukan di Pantai Dunkirk",
+      image: "assets/images/quiz-03.svg",
+      imageAlt: "Ilustrasi siluet prajurit mengantre di pantai dan perahu-perahu kecil di laut saat evakuasi Dunkirk 1940.",
       options: [
         "Karena Churchill sengaja menggunakan retorika heroik untuk mengangkat moral rakyat Inggris yang terancam putus asa akibat kekalahan besar di Prancis",
         "Karena Churchill sebenarnya tidak berada di Inggris saat peristiwa terjadi",
@@ -663,6 +669,8 @@ const ARCHIVE_DATA = {
       phase: 2,
       question: "Pertempuran manakah di Front Timur Eropa yang menjadi titik balik krusial hancurnya reputasi tak terkalahkan tentara Jerman Nazi pada musim dingin 1942–1943?",
       imageTitle: "Pertempuran di Reruntuhan Stalingrad",
+      image: "assets/images/quiz-04.svg",
+      imageAlt: "Ilustrasi siluet bangunan hancur di bawah salju dengan Sungai Volga di bagian bawah, menggambarkan Stalingrad 1942–1943.",
       options: [
         "Pertempuran Somme",
         "Pertempuran Stalingrad",
@@ -677,6 +685,8 @@ const ARCHIVE_DATA = {
       phase: 3,
       question: "Peristiwa penyerahan tanpa syarat kekuasaan Hindia Belanda kepada tentara Jepang pada 8 Maret 1942 di Indonesia dikenal dengan nama peristiwa...",
       imageTitle: "Perundingan di Lapangan Udara Kalijati",
+      image: "assets/images/quiz-05.svg",
+      imageAlt: "Ilustrasi hangar lapangan udara, pesawat, dan meja perundingan dengan dokumen untuk kapitulasi Kalijati, 8 Maret 1942.",
       options: [
         "Perjanjian Renville",
         "Kapitulasi Kalijati (Subang)",
@@ -691,6 +701,8 @@ const ARCHIVE_DATA = {
       phase: 3,
       question: "Koran propaganda zaman Jepang 'Asia Raja' menyebut kaum Romusha sebagai 'Pahlawan Pekerja Sukarela'. Mengapa arsip koran tersebut memiliki tingkat bias yang sangat tinggi?",
       imageTitle: "Lembaran Koran Asia Raja 1943",
+      image: "assets/images/quiz-06.svg",
+      imageAlt: "Ilustrasi halaman koran Asia Raja dengan stempel merah bertuliskan Disensor.",
       options: [
         "Karena koran tersebut dicetak menggunakan kertas daur ulang bermutu rendah",
         "Karena koran itu diterbitkan di bawah sensor ketat dinas militer Jepang untuk mengaburkan penderitaan kerja paksa dan menghindari perlawanan rakyat",
@@ -705,6 +717,8 @@ const ARCHIVE_DATA = {
       phase: 4,
       question: "Apakah tujuan utama diadakannya Konferensi Wannsee oleh para pejabat tinggi Nazi pada 20 Januari 1942?",
       imageTitle: "Vila Pertemuan Konferensi Wannsee",
+      image: "assets/images/quiz-07.svg",
+      imageAlt: "Ilustrasi vila bergaya klasik di tepi danau yang menggambarkan lokasi Konferensi Wannsee, 20 Januari 1942.",
       options: [
         "Merencanakan pakta perdamaian rahasia dengan Uni Soviet",
         "Mengatur koordinasi administratif dan logistik genosida sistematis bangsa Yahudi Eropa ('Solusi Akhir')",
@@ -719,6 +733,8 @@ const ARCHIVE_DATA = {
       phase: 4,
       question: "Mengapa estimasi korban tewas Uni Soviet di era Stalin tahun 1946 (7 juta) jauh lebih rendah dibandingkan data riset kearsipan modern pasca-Soviet (26,6 juta)?",
       imageTitle: "Monumen Peringatan Perang Patriotik",
+      image: "assets/images/quiz-08.svg",
+      imageAlt: "Ilustrasi monumen bintang dengan api abadi dan diagram batang yang membandingkan 7 juta korban versi 1946 dengan 26,6 juta versi riset pasca-Soviet.",
       options: [
         "Karena mesin hitung komputer baru ditemukan pada tahun 1990",
         "Karena Stalin sengaja menutupi kehancuran demografi warganya demi menjaga citra ketangguhan Uni Soviet di hadapan blok Barat pada permulaan Perang Dingin",
@@ -733,6 +749,8 @@ const ARCHIVE_DATA = {
       phase: 5,
       question: "Selain penjatuhan bom atom di Hiroshima dan Nagasaki, faktor apakah yang menurut arsip modern sangat menentukan keputusan Jepang untuk menyerah tanpa syarat pada Agustus 1945?",
       imageTitle: "Penandatanganan Dokumen Kapitulasi di USS Missouri",
+      image: "assets/images/quiz-09.svg",
+      imageAlt: "Ilustrasi siluet kapal perang dengan meja dan lembar dokumen di geladak, menggambarkan penandatanganan kapitulasi Jepang 2 September 1945.",
       options: [
         "Deklarasi perang mendadak Uni Soviet dan invasi kilat Tentara Merah ke Manchuria pada 8 Agustus 1945",
         "Serangan armada angkatan laut Spanyol di Samudra Hindia",
@@ -747,6 +765,8 @@ const ARCHIVE_DATA = {
       phase: 5,
       question: "Apa pelajaran literasi sejarah terpenting yang dipelajari oleh seorang 'Detektif Sumber' ketika meneliti Perang Dunia II?",
       imageTitle: "Penyelidikan Arsip Dokumen Sejarah",
+      image: "assets/images/quiz-10.svg",
+      imageAlt: "Ilustrasi kaca pembesar di atas dokumen tua dengan empat pertanyaan kritis: siapa penulisnya, kapan ditulis, untuk siapa, dan apa motifnya.",
       options: [
         "Menghafal tanggal dan bulan pertempuran sebanyak mungkin tanpa perlu membaca konteksnya",
         "Mempercayai sumber resmi pemerintah di atas segala kesaksian saksi mata rakyat biasa",

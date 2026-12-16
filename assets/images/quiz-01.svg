@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" role="img" aria-labelledby="title desc">
+  <title id="title">Jembatan Marco Polo</title>
+  <desc id="desc">Jembatan batu berlengkung banyak di atas sungai di bawah bulan sabit, dengan asap di cakrawala.</desc>
+  <rect width="1200" height="675" fill="#F2EAD8"/>
+  <g opacity=".3" stroke="#D8C9A8" stroke-width="1"><path d="M0 90h1200M0 180h1200M0 270h1200M0 360h1200M0 450h1200M0 540h1200M90 0v675M180 0v675M270 0v675M360 0v675M450 0v675M540 0v675M630 0v675M720 0v675M810 0v675M900 0v675M990 0v675M1080 0v675"/></g>
+
+  <circle cx="930" cy="190" r="70" fill="#D8C9A8"/><circle cx="960" cy="175" r="62" fill="#F2EAD8"/>
+  <path d="M0 330c150-40 300-10 450-30s350-40 500-10 200 20 250 10v200H0z" fill="#D8C9A8" opacity=".55"/>
+  <rect x="130" y="385" width="1000" height="22" fill="#A89778"/>
+  <rect x="130" y="407" width="1000" height="63" fill="#FAF6EE" stroke="#6B5F48" stroke-width="3"/>
+  <path d="M160 470 v-50 a62 62 0 0 1 125 0 v50 z" fill="#F2EAD8" stroke="#6B5F48" stroke-width="3"/><path d="M285 470 v-50 a62 62 0 0 1 125 0 v50 z" fill="#F2EAD8" stroke="#6B5F48" stroke-width="3"/><path d="M410 470 v-50 a62 62 0 0 1 125 0 v50 z" fill="#F2EAD8" stroke="#6B5F48" stroke-width="3"/><path d="M535 470 v-50 a62 62 0 0 1 125 0 v50 z" fill="#F2EAD8" stroke="#6B5F48" stroke-width="3"/><path d="M660 470 v-50 a62 62 0 0 1 125 0 v50 z" fill="#F2EAD8" stroke="#6B5F48" stroke-width="3"/><path d="M785 470 v-50 a62 62 0 0 1 125 0 v50 z" fill="#F2EAD8" stroke="#6B5F48" stroke-width="3"/><path d="M910 470 v-50 a62 62 0 0 1 125 0 v50 z" fill="#F2EAD8" stroke="#6B5F48" stroke-width="3"/><g transform="translate(160 372)"><rect x="-6" y="0" width="12" height="18" fill="#A89778"/><circle cx="0" cy="-6" r="7" fill="#A89778"/></g><g transform="translate(285 372)"><rect x="-6" y="0" width="12" height="18" fill="#A89778"/><circle cx="0" cy="-6" r="7" fill="#A89778"/></g><g transform="translate(410 372)"><rect x="-6" y="0" width="12" height="18" fill="#A89778"/><circle cx="0" cy="-6" r="7" fill="#A89778"/></g><g transform="translate(535 372)"><rect x="-6" y="0" width="12" height="18" fill="#A89778"/><circle cx="0" cy="-6" r="7" fill="#A89778"/></g><g transform="translate(660 372)"><rect x="-6" y="0" width="12" height="18" fill="#A89778"/><circle cx="0" cy="-6" r="7" fill="#A89778"/></g><g transform="translate(785 372)"><rect x="-6" y="0" width="12" height="18" fill="#A89778"/><circle cx="0" cy="-6" r="7" fill="#A89778"/></g><g transform="translate(910 372)"><rect x="-6" y="0" width="12" height="18" fill="#A89778"/><circle cx="0" cy="-6" r="7" fill="#A89778"/></g><g transform="translate(1035 372)"><rect x="-6" y="0" width="12" height="18" fill="#A89778"/><circle cx="0" cy="-6" r="7" fill="#A89778"/></g>
+  <path d="M0 470h1200v128H0z" fill="#B7C0B8" opacity=".5"/>
+  <g stroke="#6B5F48" stroke-width="2" opacity=".5"><path d="M60 510h200M300 540h260M640 515h220M900 550h240"/></g>
+  <g fill="#8A2A1F" opacity=".8"><path d="M1010 300c-20-40 10-60 0-90 30 20 40 50 20 90z"/></g>
+  <g fill="#6B5F48" opacity=".5"><circle cx="1030" cy="190" r="26"/><circle cx="1060" cy="160" r="20"/><circle cx="1000" cy="150" r="18"/></g>
+  <g fill="#1C1A15"><g transform="translate(260 385) scale(0.9)" fill="#1C1A15"><circle cx="0" cy="-34" r="6"/><path d="M-7 -26h14l3 24h-4v22h-5v-22h-2v22h-5v-22h-4z"/></g><g transform="translate(298 385) scale(0.9)" fill="#1C1A15"><circle cx="0" cy="-34" r="6"/><path d="M-7 -26h14l3 24h-4v22h-5v-22h-2v22h-5v-22h-4z"/></g><g transform="translate(336 385) scale(0.9)" fill="#1C1A15"><circle cx="0" cy="-34" r="6"/><path d="M-7 -26h14l3 24h-4v22h-5v-22h-2v22h-5v-22h-4z"/></g><g transform="translate(374 385) scale(0.9)" fill="#1C1A15"><circle cx="0" cy="-34" r="6"/><path d="M-7 -26h14l3 24h-4v22h-5v-22h-2v22h-5v-22h-4z"/></g><g transform="translate(412 385) scale(0.9)" fill="#1C1A15"><circle cx="0" cy="-34" r="6"/><path d="M-7 -26h14l3 24h-4v22h-5v-22h-2v22h-5v-22h-4z"/></g></g>
+  <rect x="0" y="0" width="26" height="675" fill="#8A2A1F"/>
+  <text x="62" y="52" fill="#8A2A1F" font-family="Georgia, serif" font-size="20" font-weight="700" letter-spacing="5">BALAI ARSIP SEJARAH</text>
+  <text x="62" y="80" fill="#6B5F48" font-family="Arial, sans-serif" font-size="15" letter-spacing="3">ILUSTRASI SOAL 01 / 10</text>
+  <rect x="62" y="598" width="1076" height="2" fill="#A89778"/>
+  <text x="62" y="632" fill="#1C1A15" font-family="Georgia, serif" font-size="26" font-weight="700">Insiden Jembatan Marco Polo</text>
+  <text x="1138" y="632" text-anchor="end" fill="#8A2A1F" font-family="Arial, sans-serif" font-size="18" font-weight="700" letter-spacing="3">7 JULI 1937</text>
+  <text x="62" y="655" fill="#6B5F48" font-family="Arial, sans-serif" font-size="12" letter-spacing="1">Ilustrasi orisinal untuk proyek edukasi, bukan foto atau reproduksi arsip asli.</text>
+</svg>
