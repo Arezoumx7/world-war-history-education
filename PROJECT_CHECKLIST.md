@@ -43,6 +43,22 @@
 4. Uji validasi alasan, reload setelah menjawab kuis, navigasi keyboard, menu mobile, tombol mute, dan mode reduced motion.
 5. Periksa konsol browser tidak menampilkan error JavaScript.
 
+## Status PWA (Progressive Web App) & Fitur Lanjutan
+
+- [x] **Service Worker:** Selesai (`sw.js` - Caching assets untuk akses offline)
+- [x] **Web App Manifest:** Selesai (`manifest.webmanifest` - Installable di perangkat)
+- [x] **Ikon Aplikasi:** Selesai (`assets/icons/` - PNG 192x192, 512x512, maskable)
+- [x] **Meta Tag PWA:** Selesai (theme-color, description, Apple icons di `index.html`)
+- [x] **Fitur Lanjutan:** Timeline 3D, Timeline Animation, AR Mode, Voice Narration, Timeline Comparison, Progress Dashboard, Gamification, dan Dark Mode
+
+### Cara Menguji dengan Offline Mode:
+1. Jalankan server lokal: `npx http-server` atau `python -m http.server 8000`
+2. Buka alamat lokal di browser (mis. `http://localhost:8080` atau `http://localhost:8000`)
+3. Buka DevTools → Application → Service Workers (cek "Active")
+4. Refresh halaman - semua assets sudah ter-cache
+5. Nonaktifkan jaringan di DevTools → Network → Offline
+6. Refresh lagi - aplikasi tetap berfungsi!
+
 ## Pemeriksaan Teknis
 
 ```bash

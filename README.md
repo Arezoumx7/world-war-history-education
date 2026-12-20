@@ -24,27 +24,61 @@ python -m http.server 8000
 
 Lalu buka `http://localhost:8000`.
 
-Alternatif: gunakan ekstensi Live Server di VS Code, atau buka `index.html` langsung. Membuka file langsung umumnya berfungsi, tetapi server lokal lebih konsisten untuk pemuatan aset dan localStorage.
+Alternatif: gunakan ekstensi Live Server di VS Code, `npx http-server`, atau buka `index.html` langsung. Membuka file langsung umumnya berfungsi, tetapi server lokal lebih konsisten untuk pemuatan aset, Service Worker (PWA), dan `localStorage`.
+
+## Progressive Web App (PWA) & Fitur Lanjutan
+
+Proyek ini mendukung **Progressive Web App** sehingga dapat:
+- **Di-install** di desktop/mobile seperti aplikasi native (`manifest.webmanifest`)
+- **Diakses offline** menggunakan Service Worker (`sw.js`)
+- **Load lebih cepat** karena aset inti sudah ter-cache di browser
+- **Home Screen Shortcut** dengan ikon khusus (`assets/icons/`)
+
+Fitur lanjutan yang tersedia di menu **Fitur Lanjutan** (`#page-advanced`):
+- Timeline 3D (`assets/js/timeline-3d.js`)
+- Timeline Animation (`assets/js/timeline-animation.js`)
+- AR Mode (`assets/js/ar-module.js`)
+- Voice Narration (`assets/js/voice-narration.js`)
+- Timeline Comparison (`assets/js/timeline-comparison.js`)
+- Progress Dashboard & Gamification (`assets/js/progress-dashboard.js`, `assets/js/gamification.js`)
+- Mode Kolaboratif (`assets/js/collaborative-mode.js`)
+- Dark Mode toggle (`#btn-dark-mode`)
+
+Lihat `PEMBARUAN.md` dan `USER_GUIDE.md` untuk detail fitur tambahan.
 
 ## Struktur Direktori
 
 ```text
-world-war-history-education/
-├── index.html
+Projek_Tekmul_Akhit/
+├── index.html                  # Antarmuka web utama (+ PWA meta tags)
+├── manifest.webmanifest        # Web App Manifest untuk PWA
+├── sw.js                       # Service Worker untuk caching & offline
+├── PEMBARUAN.md                # Dokumentasi pembaruan fitur lanjutan & PWA
+├── USER_GUIDE.md               # Panduan penggunaan fitur
 ├── README.md
 ├── PROJECT_CHECKLIST.md
 ├── LICENSE
 └── assets/
     ├── css/
-    │   └── style.css
+    │   ├── style.css
+    │   └── map-improvements.css
     ├── js/
-    │   ├── data.js          # fase, kasus, kuis
-    │   ├── references.js    # referensi per fase dan per kasus
-    │   ├── audio.js         # mesin audio Web Audio API
-    │   └── app.js           # state, navigasi, timeline, kasus, kuis, peta
-    ├── images/              # ilustrasi fase (fase-N.svg), ilustrasi soal (quiz-NN.svg), favicon
+    │   ├── data.js             # fase, kasus, kuis
+    │   ├── references.js       # referensi per fase dan per kasus
+    │   ├── audio.js            # mesin audio Web Audio API
+    │   ├── app.js              # state, navigasi, timeline, kasus, kuis, peta
+    │   ├── timeline-3d.js
+    │   ├── timeline-animation.js
+    │   ├── ar-module.js
+    │   ├── voice-narration.js
+    │   ├── timeline-comparison.js
+    │   ├── gamification.js
+    │   ├── collaborative-mode.js
+    │   └── progress-dashboard.js
+    ├── icons/                  # ikon PWA (192, 512, maskable, Apple touch)
+    ├── images/                 # ilustrasi fase (fase-N.svg), ilustrasi soal (quiz-NN.svg), favicon
     └── vendor/
-        └── leaflet/         # Leaflet lokal + gambar kontrol
+        └── leaflet/            # Leaflet lokal + gambar kontrol
 ```
 
 ## Gambar Kuis

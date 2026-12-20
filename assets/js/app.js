@@ -124,6 +124,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
   AppState.load();
 
+  // Ekspos state agar dashboard progres & modul lain dapat membaca data nyata.
+  window.AppState = AppState;
+
   // ------------------------------------------------------------------------
   // 2. ROUTING & CLEAN PAGE TRANSITIONS (PREVENTS OVERLAPPING)
   // ------------------------------------------------------------------------
@@ -202,6 +205,8 @@ document.addEventListener('DOMContentLoaded', () => {
     } else if (pageId === 'page-skor') {
       renderScorePage();
       triggerConfetti();
+    } else if (pageId === 'page-advanced') {
+      // Halaman Fitur Lanjutan (tidak memerlukan inisialisasi awal)
     }
 
     updateGlobalProgress();
@@ -341,7 +346,34 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // Audio Mute Button
+  // Audio Mute Button & Dark Mode Toggle
+  const btnDarkMode = document.getElementById('btn-dark-mode');
+  
+  // Load Dark Mode preference
+  const savedTheme = localStorage.getItem('jejak_perang_theme');
+  if (savedTheme === 'dark') {
+    document.documentElement.setAttribute('data-theme', 'dark');
+    if (btnDarkMode) btnDarkMode.innerHTML = '☀️';
+  }
+
+  if (btnDarkMode) {
+    btnDarkMode.addEventListener('click', () => {
+      const currentTheme = document.documentElement.getAttribute('data-theme');
+      if (currentTheme === 'dark') {
+        document.documentElement.removeAttribute('data-theme');
+        localStorage.setItem('jejak_perang_theme', 'light');
+        btnDarkMode.innerHTML = '🌙';
+        showToast('Mode Terang diaktifkan');
+      } else {
+        document.documentElement.setAttribute('data-theme', 'dark');
+        localStorage.setItem('jejak_perang_theme', 'dark');
+        btnDarkMode.innerHTML = '☀️';
+        showToast('Mode Gelap diaktifkan');
+      }
+      if (window.ArchiveAudio) window.ArchiveAudio.playClick();
+    });
+  }
+
   if (btnMute) {
     function updateMuteIcon() {
       const isMuted = window.ArchiveAudio ? window.ArchiveAudio.isMuted : false;
@@ -357,6 +389,49 @@ document.addEventListener('DOMContentLoaded', () => {
         window.ArchiveAudio.toggleMute();
         updateMuteIcon();
         showToast(window.ArchiveAudio.isMuted ? 'Suara dimatikan' : 'Suara diaktifkan');
+      }
+    });
+  }
+
+  // ------------------------------------------------------------------------
+  // Progress Dashboard Modal
+  // ------------------------------------------------------------------------
+  const btnOpenDashboard = document.getElementById('btn-open-dashboard');
+  let dashboardModal = null;
+
+  if (btnOpenDashboard) {
+    btnOpenDashboard.addEventListener('click', () => {
+      if (!dashboardModal) {
+        dashboardModal = document.createElement('div');
+        dashboardModal.className = 'dashboard-modal';
+        dashboardModal.innerHTML = `
+          <div class="dashboard-modal-content">
+            <button class="dashboard-close" id="btn-close-dashboard">✕</button>
+            <div class="progress-dashboard"></div>
+          </div>
+        `;
+        document.body.appendChild(dashboardModal);
+      }
+
+      // Render Dashboard Content
+      const completedCases = window.AppState?.completedCases || new Set();
+      const quizScore = window.AppState?.quizScore || 0;
+      const quizAnswers = window.AppState?.quizAnswers || [];
+      
+      const dashboardContent = document.querySelector('.progress-dashboard');
+      if (dashboardContent && window.ProgressDashboard) {
+        dashboardContent.innerHTML = window.ProgressDashboard.render(completedCases, quizScore, quizAnswers).innerHTML;
+      }
+
+      dashboardModal.classList.add('active');
+
+      const btnClose = document.getElementById('btn-close-dashboard');
+      btnClose?.addEventListener('click', () => {
+        dashboardModal.classList.remove('active');
+      });
+
+      if (window.ArchiveAudio && typeof window.ArchiveAudio.playClick === 'function') {
+        window.ArchiveAudio.playClick();
       }
     });
   }
@@ -805,11 +880,181 @@ document.addEventListener('DOMContentLoaded', () => {
 
       setupTileLayer();
 
+      // Add Legend
+      addMapLegend();
+      
+      // Add Search Bar
+      addMapSearchBar();
+
+      // Add Vintage Overlay
+      addMapVintageOverlay();
+      
+      // Distance panel
+      addDistanceInfoPanel();
+      
       renderMapFilterButtons();
       plotAllEventsOnMap();
+      
+      // Marker click tracking
+      setupMarkerInteraction();
     } else {
       setTimeout(() => AppState.mapInstance.invalidateSize(), 250);
     }
+  }
+
+  // ==========================================================================
+  // MAP LEGEND
+  // ==========================================================================
+  function addMapLegend() {
+    const legendContainer = document.createElement('div');
+    legendContainer.className = 'map-legend';
+    legendContainer.innerHTML = `
+      <h4>📍 Legenda Fase</h4>
+      <div class="legend-item">
+        <div class="legend-color legend-phase-1"></div>
+        <span>Fase 1: Jalan Menuju Perang</span>
+      </div>
+      <div class="legend-item">
+        <div class="legend-color legend-phase-2"></div>
+        <span>Fase 2: Perang di Eropa</span>
+      </div>
+      <div class="legend-item">
+        <div class="legend-color legend-phase-3"></div>
+        <span>Fase 3: Pasifik & Asia</span>
+      </div>
+      <div class="legend-item">
+        <div class="legend-color legend-phase-4"></div>
+        <span>Fase 4: Kemanusiaan & Perdamaian</span>
+      </div>
+      <div class="legend-item">
+        <div class="legend-color legend-phase-5"></div>
+        <span>Fase 5: Pascaperang</span>
+      </div>
+    `;
+    document.querySelector('.map-container').appendChild(legendContainer);
+  }
+
+  // ==========================================================================
+  // MAP SEARCH BAR
+  // ==========================================================================
+  function addMapSearchBar() {
+    const searchContainer = document.createElement('div');
+    searchContainer.className = 'map-search-bar';
+    searchContainer.innerHTML = `
+      <input type="text" class="map-search-input" placeholder="Cari lokasi, judul, atau tanggal..." />
+      <button class="map-search-btn" id="map-search-btn">🔍</button>
+    `;
+    document.querySelector('.map-container').appendChild(searchContainer);
+
+    document.getElementById('map-search-btn').addEventListener('click', () => {
+      const query = document.querySelector('.map-search-input').value.trim();
+      if (query) {
+        searchOnMap(query);
+      }
+    });
+
+    document.querySelector('.map-search-input').addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') {
+        const query = e.target.value.trim();
+        if (query) searchOnMap(query);
+      }
+    });
+  }
+
+  function searchOnMap(query) {
+    if (!AppState.mapInstance || !window.L) return;
+
+    query = query.toLowerCase().trim();
+    
+    ARCHIVE_DATA.phases.forEach(phase => {
+      phase.events.forEach(ev => {
+        const marker = AppState.mapMarkers.find(m => m._latlng && 
+          ev.coords[0] === m._latlng.lat && ev.coords[1] === m._latlng.lng);
+        
+        if (marker) {
+          const match = ev.title.toLowerCase().includes(query) || 
+                       ev.location?.toLowerCase().includes(query) ||
+                       ev.date?.toLowerCase().includes(query);
+          
+          if (match) {
+            AppState.mapInstance.setView(ev.coords, 6, { animate: true });
+            marker.openPopup();
+          }
+        }
+      });
+    });
+  }
+
+  // ==========================================================================
+  // MAP VINTAGE OVERLAY
+  // ==========================================================================
+  function addMapVintageOverlay() {
+    const overlay = document.createElement('div');
+    overlay.className = 'map-vintage-overlay';
+    document.querySelector('.map-container').appendChild(overlay);
+  }
+
+  // ==========================================================================
+  // DISTANCE INFO PANEL
+  // ==========================================================================
+  function addDistanceInfoPanel() {
+    const panel = document.createElement('div');
+    panel.className = 'distance-info';
+    panel.innerHTML = `
+      <h5>📏 Jarak</h5>
+      <p>Pilih marker untuk melihat jarak</p>
+    `;
+    document.querySelector('.map-container').appendChild(panel);
+    
+    AppState.distanceToMarker = null;
+  }
+
+  function showDistanceInfo(marker1, marker2) {
+    const panel = document.querySelector('.distance-info');
+    if (!panel) return;
+    
+    if (!marker1 || !marker2) {
+      panel.classList.remove('show');
+      return;
+    }
+    
+    const d = AppState.mapInstance.distance(marker1._latlng, marker2._latlng);
+    const km = (d / 1000).toFixed(1);
+    
+    panel.innerHTML = `
+      <h5>📏 Jarak</h5>
+      <p>${km} km antara marker yang dipilih</p>
+      <button class="btn btn-sm btn-ghost" id="close-distance" style="margin-top: 8px; padding: 4px 8px;">Tutup</button>
+    `;
+    panel.classList.add('show');
+    
+    document.getElementById('close-distance')?.addEventListener('click', () => {
+      panel.classList.remove('show');
+    }, { once: true });
+  }
+
+  // ==========================================================================
+  // MARKER VISIT TRACKING
+  // ==========================================================================
+  function setupMarkerInteraction() {
+    const visitedMarkers = new Set();
+    
+    AppState.mapMarkers.forEach(marker => {
+      marker.on('click', () => {
+        const eventId = marker._latlng ? 
+          `${marker._latlng.lat.toFixed(4)}_${marker._latlng.lng.toFixed(4)}` : null;
+        
+        if (eventId && !visitedMarkers.has(eventId)) {
+          visitedMarkers.add(eventId);
+          marker.getElement().classList.add('marker-visited');
+          
+          // Award experience in gamification
+          if (window.Gamification) {
+            window.Gamification.gainExperience(5, 'map_visit');
+          }
+        }
+      });
+    });
   }
 
   function renderMapFilterButtons() {
@@ -841,11 +1086,22 @@ document.addEventListener('DOMContentLoaded', () => {
     AppState.mapMarkers.forEach(m => AppState.mapInstance.removeLayer(m));
     AppState.mapMarkers = [];
 
+    // Phase colors - each phase gets its own color
+    const phaseColors = {
+      1: '#8A2A1F', // brick dark - Jalan Menuju Perang
+      2: '#B22222', // fire brick - Perang Eropa
+      3: '#CD5C5C', // indian red - Pasifik & Asia
+      4: '#D2691E', // chocolate - Kemanusiaan & Perdamaian
+      5: '#CD853F'  // peru - Pascaperang
+    };
+
     ARCHIVE_DATA.phases.forEach(phase => {
+      const phaseColor = phaseColors[phase.id] || '#8A2A1F';
+      
       phase.events.forEach(ev => {
         const customIcon = L.divIcon({
           className: 'custom-map-pin',
-          html: `<div style="background-color: #8A2A1F; color: #FAF6EE; width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: bold; border: 2px solid #FAF6EE; box-shadow: 0 2px 8px rgba(0,0,0,0.45); cursor: pointer; transition: transform 0.2s ease;">${phase.id}</div>`,
+          html: `<div style="background-color: ${phaseColor}; color: #FAF6EE; width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: bold; border: 2px solid #FAF6EE; box-shadow: 0 2px 8px rgba(0,0,0,0.45); cursor: pointer; transition: transform 0.2s ease;">${phase.id}</div>`,
           iconSize: [24, 24],
           iconAnchor: [12, 12],
           popupAnchor: [0, -14]
@@ -856,19 +1112,34 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const popupContent = `
           <div style="font-family: 'Inter', sans-serif; max-width: 250px; color: #1C1A15; padding: 4px;">
-            <div style="font-size: 10px; font-weight: 800; color: #8A2A1F; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 2px;">
+            <div style="font-size: 10px; font-weight: 800; color: ${phaseColor}; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 2px;">
               FASE ${phase.id} · ${ev.date}
             </div>
             <h4 style="font-family: 'Playfair Display', serif; font-size: 14px; margin-bottom: 4px; line-height: 1.3;">${ev.title}</h4>
             <p style="font-size: 11px; color: #6B5F48; margin-bottom: 6px;">📍 ${ev.location}</p>
             <p style="font-size: 12px; line-height: 1.45; margin-bottom: 6px;">${ev.summary}</p>
+            <button class="btn btn-sm btn-ghost btn-view-case" style="margin-top: 8px; padding: 4px 8px;">Lihat Kasus</button>
           </div>
         `;
+        
         marker.bindPopup(popupContent);
         marker.addTo(AppState.mapInstance);
         AppState.mapMarkers.push(marker);
       });
     });
+
+    // Add event listeners to "Lihat Kasus" buttons in popups
+    setTimeout(() => {
+      document.querySelectorAll('.btn-view-case').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const popup = e.target.closest('.leaflet-popup');
+          if (popup) {
+            popup.close();
+          }
+        });
+      });
+    }, 100);
   }
 
   function filterMapByPhase(phaseId) {
