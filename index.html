@@ -35,10 +35,10 @@
   <link rel="stylesheet" href="assets/vendor/leaflet/leaflet.css" />
 
   <!-- Main Stylesheet -->
-  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="stylesheet" href="assets/css/style.css?v=1.4.0">
 
-  <!-- Map Improvements CSS (Legend, Search, Responsive) -->
-  <link rel="stylesheet" href="assets/css/map-improvements.css">
+  <!-- Map Improvements CSS (Legend, Search, Lens, Responsive) -->
+  <link rel="stylesheet" href="assets/css/map-improvements.css?v=1.4.0">
 </head>
 
 <body>
@@ -375,7 +375,34 @@
         <div style="max-width: 1000px; margin: 0 auto;">
           <div class="section-label" style="color: var(--brick-light);">Peta Dunia Kearsipan</div>
           <h3>Sebaran Titik Peristiwa Bersejarah</h3>
-          <p>Klik titik penanda merah pada peta untuk melihat koordinat peristiwa dan melompat ke lokasi bersejarah.</p>
+          <p>Klik penanda pada peta untuk membandingkan bagaimana peristiwa diberitakan saat itu dengan temuan arsip pascaperang.</p>
+
+          <!-- Lensa Informasi Peta: Berita Saat Itu vs Arsip Terungkap -->
+          <div class="map-lens-panel" id="map-lens-panel" aria-label="Lensa informasi peta">
+            <div class="map-lens-header">
+              <div class="map-lens-title">
+                <span class="map-lens-kicker">Lensa Informasi</span>
+                <span class="map-lens-stats" id="map-lens-stats">Membandingkan narasi publik &amp; arsip pascaperang</span>
+              </div>
+              <div class="map-lens-toggle" role="group" aria-label="Pilih sudut pandang informasi peta">
+                <button type="button" class="lens-btn active" data-lens="contemporary" aria-pressed="true">
+                  <span class="lens-btn-icon" aria-hidden="true">📰</span>
+                  <span>Berita Saat Itu</span>
+                </button>
+                <button type="button" class="lens-btn" data-lens="declassified" aria-pressed="false">
+                  <span class="lens-btn-icon" aria-hidden="true">🗂️</span>
+                  <span>Arsip Terungkap</span>
+                </button>
+                <button type="button" class="lens-btn" data-lens="summary" aria-pressed="false">
+                  <span class="lens-btn-icon" aria-hidden="true">⚖️</span>
+                  <span>Ringkasan</span>
+                </button>
+              </div>
+            </div>
+            <p class="map-lens-caption" id="map-lens-caption" role="status" aria-live="polite">
+              Menampilkan gambaran pemberitaan &amp; narasi publik saat peristiwa berlangsung (1919–1945). Titik berbingkai putus-putus memiliki <strong>kesenjangan tinggi</strong> dibanding arsip pascaperang.
+            </p>
+          </div>
 
           <!-- Filter Map by Phase -->
           <div class="map-filter" id="map-filter-container"></div>
@@ -718,6 +745,9 @@
   <!-- Referensi & sitasi -->
   <script src="assets/js/references.js"></script>
 
+  <!-- Data Lensa Informasi Peta (Berita Saat Itu vs Arsip Terungkap) -->
+  <script src="assets/js/map-lenses.js?v=1.4.0"></script>
+
   <!-- Modul Fitur Lanjutan -->
   <script src="assets/js/timeline-3d.js"></script>
   <script src="assets/js/timeline-animation.js"></script>
@@ -732,7 +762,7 @@
   <script src="assets/js/audio.js"></script>
 
   <!-- Logika Aplikasi Utama -->
-  <script src="assets/js/app.js"></script>
+  <script src="assets/js/app.js?v=1.4.0"></script>
 
   <!-- PWA: Service Worker Registration -->
   <script>

@@ -27,6 +27,8 @@ document.addEventListener('DOMContentLoaded', () => {
     quizAnswers: [], // [{ qId, selectedIndex, correct }]
     mapInstance: null,
     mapMarkers: [],
+    mapLens: 'contemporary', // 'contemporary' | 'declassified' | 'summary'
+    mapActivePhaseFilter: null,
     hasStarted: false,
 
     load() {
@@ -257,8 +259,21 @@ document.addEventListener('DOMContentLoaded', () => {
     if (stageId === 2) return showPage('page-jelajah');
     if (stageId === 5) return showPage('page-skor');
     showPage('page-detektif');
-    // Pengungkapan hanya terbuka bila kasus aktif sudah dinilai
-    if (stageId === 4 && AppState.completedCases.has(AppState.activeCaseId)) setCaseStep(4);
+    if (stageId === 4) {
+      if (AppState.completedCases.has(AppState.activeCaseId)) {
+        setCaseStep(4);
+      } else {
+        const firstCompletedId = Array.from(AppState.completedCases)[0];
+        if (firstCompletedId) {
+          renderCase(firstCompletedId);
+          setCaseStep(4);
+          showToast(`Membuka Pengungkapan untuk Kasus ${firstCompletedId}.`);
+        } else {
+          showToast('Beri penilaian kredibilitas kasus terlebih dahulu untuk membuka tahap Pengungkapan.');
+          setCaseStep(3);
+        }
+      }
+    }
   }
 
   function updateJourney() {
@@ -414,21 +429,31 @@ document.addEventListener('DOMContentLoaded', () => {
       }
 
       // Render Dashboard Content
-      const completedCases = window.AppState?.completedCases || new Set();
-      const quizScore = window.AppState?.quizScore || 0;
-      const quizAnswers = window.AppState?.quizAnswers || [];
+      const completedCases = AppState.completedCases || new Set();
+      const quizScore = AppState.quizScore || 0;
+      const quizAnswers = AppState.quizAnswers || [];
       
-      const dashboardContent = document.querySelector('.progress-dashboard');
+      const dashboardContent = dashboardModal.querySelector('.progress-dashboard');
       if (dashboardContent && window.ProgressDashboard) {
         dashboardContent.innerHTML = window.ProgressDashboard.render(completedCases, quizScore, quizAnswers).innerHTML;
       }
 
-      dashboardModal.classList.add('active');
-
-      const btnClose = document.getElementById('btn-close-dashboard');
-      btnClose?.addEventListener('click', () => {
+      const closeDashboard = () => {
         dashboardModal.classList.remove('active');
+        if (window.ArchiveAudio && typeof window.ArchiveAudio.playClick === 'function') {
+          window.ArchiveAudio.playClick();
+        }
+      };
+
+      // Bind semua tombol tutup (ikon ✕ di atas & tombol "Tutup Dashboard" di bawah)
+      dashboardModal.querySelectorAll('#btn-close-dashboard, .dashboard-close').forEach(btn => {
+        btn.onclick = closeDashboard;
       });
+      dashboardModal.onclick = (e) => {
+        if (e.target === dashboardModal) closeDashboard();
+      };
+
+      dashboardModal.classList.add('active');
 
       if (window.ArchiveAudio && typeof window.ArchiveAudio.playClick === 'function') {
         window.ArchiveAudio.playClick();
@@ -917,14 +942,329 @@ document.addEventListener('DOMContentLoaded', () => {
       // Distance panel
       addDistanceInfoPanel();
       
+      initMapLensControls();
       renderMapFilterButtons();
       plotAllEventsOnMap();
+      applyMapLens(AppState.mapLens, { silent: true });
       
-      // Marker click tracking
+      // Marker click tracking & popup interactive controls
       setupMarkerInteraction();
+      setupMapPopupHandlers();
     } else {
       setTimeout(() => AppState.mapInstance.invalidateSize(), 250);
     }
+  }
+
+  // ==========================================================================
+  // MAP LENS: "BERITA SAAT ITU" VS "ARSIP TERUNGKAP"
+  // ==========================================================================
+  const MAP_LENS_META = {
+    contemporary: {
+      caption: 'Menampilkan gambaran pemberitaan & narasi publik saat peristiwa berlangsung (1919–1945). Titik dengan <strong>cincin putus-putus</strong> memiliki kesenjangan tinggi dibanding arsip pascaperang.'
+    },
+    declassified: {
+      caption: 'Menampilkan temuan arsip resmi & konsensus sejarawan setelah dokumen dibuka pascaperang. Titik dengan <strong>cincin merah solid</strong> menandai peristiwa yang dulunya banyak tertutup/terdistorsi.'
+    },
+    summary: {
+      caption: 'Menampilkan ringkasan arsip netral untuk setiap peristiwa. Pilih <strong>Berita Saat Itu</strong> atau <strong>Arsip Terungkap</strong> untuk membandingkan sudut pandang informasi.'
+    }
+  };
+
+  function getFeaturedMapEvent() {
+    if (AppState.selectedMapEvent) return AppState.selectedMapEvent;
+    const targetPhaseId = AppState.mapActivePhaseFilter || AppState.activePhase || 1;
+    const phase = ARCHIVE_DATA.phases.find(p => p.id === targetPhaseId) || ARCHIVE_DATA.phases[0];
+    if (!phase || !phase.events || !phase.events.length) return null;
+    const highGap = phase.events.find(ev => {
+      const entry = getMapLensEntry(ev.id);
+      return entry && entry.distortionLevel === 'tinggi';
+    });
+    return highGap || phase.events[0];
+  }
+
+  function renderMapLensMaterial(lens) {
+    const captionEl = document.getElementById('map-lens-caption');
+    if (!captionEl) return;
+
+    const ev = getFeaturedMapEvent();
+    const entry = ev ? getMapLensEntry(ev.id) : null;
+    if (!ev || !entry) {
+      captionEl.innerHTML = MAP_LENS_META[lens].caption;
+      return;
+    }
+
+    if (lens === 'contemporary') {
+      captionEl.innerHTML = `
+        <div class="lens-material-tag">📰 ${escapeHtml(entry.contemporary.source)} · ${escapeHtml(ev.title)} (${escapeHtml(ev.date)})</div>
+        <div class="lens-material-headline">“${escapeHtml(entry.contemporary.headline)}”</div>
+        <div class="lens-material-text">${escapeHtml(entry.contemporary.narrative)}</div>
+        <div class="lens-material-blindspot"><strong>Yang tertutup saat itu:</strong> ${escapeHtml(entry.contemporary.blindSpot)}</div>
+      `;
+    } else if (lens === 'declassified') {
+      captionEl.innerHTML = `
+        <div class="lens-material-tag">🗂️ ${escapeHtml(entry.declassified.source)} · Terungkap ${escapeHtml(entry.declassified.revealYear)}</div>
+        <div class="lens-material-headline">${escapeHtml(entry.declassified.headline)} (${escapeHtml(ev.title)})</div>
+        <div class="lens-material-text">${escapeHtml(entry.declassified.narrative)}</div>
+      `;
+    } else {
+      captionEl.innerHTML = `
+        <div class="lens-material-tag">⚖️ Ringkasan Materi · ${escapeHtml(ev.title)} (${escapeHtml(ev.date)}, ${escapeHtml(ev.location)})</div>
+        <div class="lens-material-text">${escapeHtml(ev.summary)} ${escapeHtml(ev.detail || '')}</div>
+      `;
+    }
+  }
+
+  function getSavedMapLens() {
+    try {
+      const saved = localStorage.getItem('jejak_perang_map_lens');
+      if (saved && MAP_LENS_META[saved]) return saved;
+    } catch (e) {
+      // diabaikan
+    }
+    return 'contemporary';
+  }
+
+  function getMapLensEntry(eventId) {
+    return (window.MAP_LENS_DATA && window.MAP_LENS_DATA[eventId]) ? window.MAP_LENS_DATA[eventId] : null;
+  }
+
+  function getDistortionMeta(level) {
+    if (level === 'tinggi') return { label: 'Kesenjangan Tinggi', cls: 'gap-high' };
+    if (level === 'sedang') return { label: 'Kesenjangan Sedang', cls: 'gap-medium' };
+    return { label: 'Kesenjangan Rendah', cls: 'gap-low' };
+  }
+
+  function initMapLensControls() {
+    AppState.mapLens = getSavedMapLens();
+    const panel = document.getElementById('map-lens-panel');
+    if (!panel) return;
+
+    // Hitung statistik kesenjangan tinggi dari data lensa
+    const statsEl = document.getElementById('map-lens-stats');
+    if (statsEl && window.MAP_LENS_DATA) {
+      const entries = Object.values(window.MAP_LENS_DATA);
+      const highCount = entries.filter(item => item.distortionLevel === 'tinggi').length;
+      statsEl.textContent = `${entries.length} peristiwa · ${highCount} kesenjangan informasi tinggi`;
+    }
+
+    const buttons = panel.querySelectorAll('.lens-btn');
+    buttons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const nextLens = btn.getAttribute('data-lens');
+        if (!MAP_LENS_META[nextLens] || nextLens === AppState.mapLens) return;
+        applyMapLens(nextLens);
+      });
+    });
+  }
+
+  function applyMapLens(lens, opts = {}) {
+    if (!MAP_LENS_META[lens]) return;
+    AppState.mapLens = lens;
+
+    try {
+      localStorage.setItem('jejak_perang_map_lens', lens);
+    } catch (e) {
+      // diabaikan
+    }
+
+    const panel = document.getElementById('map-lens-panel');
+    if (panel) {
+      panel.dataset.activeLens = lens;
+      panel.querySelectorAll('.lens-btn').forEach(btn => {
+        const isActive = btn.getAttribute('data-lens') === lens;
+        btn.classList.toggle('active', isActive);
+        btn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+      });
+    }
+
+    renderMapLensMaterial(lens);
+
+    const mapContainer = document.querySelector('.map-container');
+    if (mapContainer) {
+      mapContainer.classList.remove('map-lens-contemporary', 'map-lens-declassified', 'map-lens-summary');
+      mapContainer.classList.add(`map-lens-${lens}`);
+    }
+
+    // Perbarui konten popup & tampilan pin untuk setiap marker
+    AppState.mapMarkers.forEach(marker => {
+      if (!marker.phaseData || !marker.eventData) return;
+      const newIcon = buildMapMarkerIcon(marker.phaseData, marker.eventData, lens);
+      marker.setIcon(newIcon);
+      marker.setPopupContent(buildMapPopupContent(marker.phaseData, marker.eventData, lens));
+      if (marker.isPopupOpen && marker.isPopupOpen()) {
+        bindMapPopupElement(marker.getPopup(), marker);
+      }
+    });
+
+    if (!opts.silent) {
+      if (window.ArchiveAudio) {
+        if (typeof window.ArchiveAudio.playPaperFlip === 'function') {
+          window.ArchiveAudio.playPaperFlip();
+        } else {
+          window.ArchiveAudio.playClick();
+        }
+      }
+      const announcer = document.getElementById('page-announcer');
+      if (announcer) {
+        const labelMap = {
+          contemporary: 'Lensa peta diubah ke Berita Saat Itu.',
+          declassified: 'Lensa peta diubah ke Arsip Terungkap.',
+          summary: 'Lensa peta diubah ke Ringkasan.'
+        };
+        announcer.textContent = labelMap[lens] || '';
+      }
+    }
+  }
+
+  function buildMapMarkerIcon(phase, ev, lens) {
+    const phaseColors = {
+      1: '#8A2A1F',
+      2: '#B22222',
+      3: '#CD5C5C',
+      4: '#D2691E',
+      5: '#CD853F'
+    };
+    const phaseColor = phaseColors[phase.id] || '#8A2A1F';
+    const entry = getMapLensEntry(ev.id);
+    const isHighGap = entry && entry.distortionLevel === 'tinggi';
+    const lensClass = lens === 'contemporary'
+      ? (isHighGap ? 'pin-lens-contemporary pin-gap-high' : 'pin-lens-contemporary')
+      : lens === 'declassified'
+        ? (isHighGap ? 'pin-lens-declassified pin-gap-high' : 'pin-lens-declassified')
+        : 'pin-lens-summary';
+
+    return L.divIcon({
+      className: 'custom-map-pin',
+      html: `<div class="map-pin-dot ${lensClass}" style="background-color: ${phaseColor};">${phase.id}</div>`,
+      iconSize: [28, 28],
+      iconAnchor: [14, 14],
+      popupAnchor: [0, -16]
+    });
+  }
+
+  function buildMapPopupContent(phase, ev, activeLens) {
+    const phaseColors = {
+      1: '#8A2A1F',
+      2: '#B22222',
+      3: '#CD5C5C',
+      4: '#D2691E',
+      5: '#CD853F'
+    };
+    const phaseColor = phaseColors[phase.id] || '#8A2A1F';
+    const entry = getMapLensEntry(ev.id);
+    const gap = entry ? getDistortionMeta(entry.distortionLevel) : null;
+    const gapBadge = gap
+      ? `<span class="popup-gap-badge ${gap.cls}">${escapeHtml(gap.label)}</span>`
+      : '';
+
+    let bodyHtml = '';
+    let flipBtnHtml = '';
+
+    if (entry && activeLens === 'contemporary') {
+      bodyHtml = `
+        <div class="popup-lens-card popup-lens-contemporary">
+          <div class="popup-lens-source">📰 ${escapeHtml(entry.contemporary.source)}</div>
+          <div class="popup-lens-headline">“${escapeHtml(entry.contemporary.headline)}”</div>
+          <p class="popup-lens-text">${escapeHtml(entry.contemporary.narrative)}</p>
+          <div class="popup-blindspot">
+            <strong>Yang tertutup saat itu:</strong> ${escapeHtml(entry.contemporary.blindSpot)}
+          </div>
+        </div>
+      `;
+      flipBtnHtml = `<button type="button" class="popup-flip-btn" data-event-id="${escapeHtml(ev.id)}" data-target-lens="declassified">⇄ Lihat Arsip Terungkap</button>`;
+    } else if (entry && activeLens === 'declassified') {
+      bodyHtml = `
+        <div class="popup-lens-card popup-lens-declassified">
+          <div class="popup-lens-source">🗂️ ${escapeHtml(entry.declassified.source)} · Terungkap ${escapeHtml(entry.declassified.revealYear)}</div>
+          <div class="popup-lens-headline">${escapeHtml(entry.declassified.headline)}</div>
+          <p class="popup-lens-text">${escapeHtml(entry.declassified.narrative)}</p>
+        </div>
+      `;
+      flipBtnHtml = `<button type="button" class="popup-flip-btn" data-event-id="${escapeHtml(ev.id)}" data-target-lens="contemporary">⇄ Bandingkan Berita Saat Itu</button>`;
+    } else {
+      bodyHtml = `<p class="popup-summary-text">${escapeHtml(ev.summary)}</p>`;
+      if (entry) {
+        flipBtnHtml = `<button type="button" class="popup-flip-btn" data-event-id="${escapeHtml(ev.id)}" data-target-lens="contemporary">⇄ Lihat Berita Saat Itu</button>`;
+      }
+    }
+
+    const caseObj = ARCHIVE_DATA.cases.find(c => c.phaseId === phase.id);
+    const caseBtnHtml = caseObj
+      ? `<button type="button" class="btn btn-sm btn-ghost btn-view-case" data-case-id="${caseObj.id}">Buka Kasus Fase ${phase.id} →</button>`
+      : '';
+
+    return `
+      <div class="archive-map-popup" data-popup-lens="${escapeHtml(activeLens)}">
+        <div class="popup-meta-row">
+          <span class="popup-phase-tag" style="color: ${phaseColor};">FASE ${phase.id} · ${escapeHtml(ev.date)}</span>
+          ${gapBadge}
+        </div>
+        <div class="popup-scroll-body">
+          <h4 class="popup-title">${escapeHtml(ev.title)}</h4>
+          <p class="popup-location">📍 ${escapeHtml(ev.location)}</p>
+          ${bodyHtml}
+        </div>
+        <div class="popup-actions">
+          ${flipBtnHtml}
+          ${caseBtnHtml}
+        </div>
+      </div>
+    `;
+  }
+
+  function bindMapPopupElement(popup, marker) {
+    const popupEl = popup && popup.getElement ? popup.getElement() : null;
+    if (!popupEl) return;
+
+    const flipBtn = popupEl.querySelector('.popup-flip-btn');
+    if (flipBtn) {
+      flipBtn.addEventListener('click', (ev) => {
+        ev.preventDefault();
+        ev.stopPropagation();
+        const targetLens = flipBtn.getAttribute('data-target-lens');
+        if (marker && marker.phaseData && marker.eventData && targetLens) {
+          if (window.ArchiveAudio) {
+            if (typeof window.ArchiveAudio.playPaperFlip === 'function') {
+              window.ArchiveAudio.playPaperFlip();
+            } else {
+              window.ArchiveAudio.playClick();
+            }
+          }
+          popup.setContent(buildMapPopupContent(marker.phaseData, marker.eventData, targetLens));
+          bindMapPopupElement(popup, marker);
+        }
+      });
+    }
+
+    const caseBtn = popupEl.querySelector('.btn-view-case');
+    if (caseBtn) {
+      caseBtn.addEventListener('click', (ev) => {
+        ev.preventDefault();
+        ev.stopPropagation();
+        const caseId = parseInt(caseBtn.getAttribute('data-case-id'), 10);
+        if (window.ArchiveAudio) window.ArchiveAudio.playClick();
+        popup.remove();
+        if (Number.isInteger(caseId)) {
+          AppState.activeCaseId = caseId;
+          renderCaseSelector();
+          renderCase(caseId);
+        }
+        showPage('page-detektif');
+      });
+    }
+  }
+
+  function setupMapPopupHandlers() {
+    if (!AppState.mapInstance) return;
+    AppState.mapInstance.on('popupopen', (e) => {
+      const popup = e.popup;
+      const marker = AppState.mapMarkers.find(m => m.getPopup() === popup);
+      if (marker && marker.eventData) {
+        AppState.selectedMapEvent = marker.eventData;
+        renderMapLensMaterial(AppState.mapLens || 'contemporary');
+      }
+      bindMapPopupElement(popup, marker);
+    });
   }
 
   // ==========================================================================
@@ -949,11 +1289,16 @@ document.addEventListener('DOMContentLoaded', () => {
       </div>
       <div class="legend-item">
         <div class="legend-color legend-phase-4"></div>
-        <span>Fase 4: Kemanusiaan & Perdamaian</span>
+        <span>Fase 4: Kemanusiaan</span>
       </div>
       <div class="legend-item">
         <div class="legend-color legend-phase-5"></div>
         <span>Fase 5: Pascaperang</span>
+      </div>
+      <div class="legend-divider"></div>
+      <div class="legend-item legend-item-gap">
+        <div class="legend-ring-sample" aria-hidden="true"></div>
+        <span>Cincin: kesenjangan tinggi</span>
       </div>
     `;
     document.querySelector('.map-container').appendChild(legendContainer);
@@ -966,8 +1311,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const searchContainer = document.createElement('div');
     searchContainer.className = 'map-search-bar';
     searchContainer.innerHTML = `
-      <input type="text" class="map-search-input" placeholder="Cari lokasi, judul, atau tanggal..." />
-      <button class="map-search-btn" id="map-search-btn">🔍</button>
+      <input type="text" class="map-search-input" placeholder="Cari lokasi, judul, tahun..." aria-label="Cari peristiwa di peta" />
+      <button type="button" class="map-search-btn" id="map-search-btn" title="Cari di peta" aria-label="Cari di peta">🔍</button>
     `;
     document.querySelector('.map-container').appendChild(searchContainer);
 
@@ -1111,64 +1456,35 @@ document.addEventListener('DOMContentLoaded', () => {
     AppState.mapMarkers.forEach(m => AppState.mapInstance.removeLayer(m));
     AppState.mapMarkers = [];
 
-    // Phase colors - each phase gets its own color
-    const phaseColors = {
-      1: '#8A2A1F', // brick dark - Jalan Menuju Perang
-      2: '#B22222', // fire brick - Perang Eropa
-      3: '#CD5C5C', // indian red - Pasifik & Asia
-      4: '#D2691E', // chocolate - Kemanusiaan & Perdamaian
-      5: '#CD853F'  // peru - Pascaperang
-    };
+    const activeLens = AppState.mapLens || 'contemporary';
 
     ARCHIVE_DATA.phases.forEach(phase => {
-      const phaseColor = phaseColors[phase.id] || '#8A2A1F';
-      
       phase.events.forEach(ev => {
-        const customIcon = L.divIcon({
-          className: 'custom-map-pin',
-          html: `<div style="background-color: ${phaseColor}; color: #FAF6EE; width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: bold; border: 2px solid #FAF6EE; box-shadow: 0 2px 8px rgba(0,0,0,0.45); cursor: pointer; transition: transform 0.2s ease;">${phase.id}</div>`,
-          iconSize: [24, 24],
-          iconAnchor: [12, 12],
-          popupAnchor: [0, -14]
+        const marker = L.marker(ev.coords, {
+          icon: buildMapMarkerIcon(phase, ev, activeLens)
         });
-
-        const marker = L.marker(ev.coords, { icon: customIcon });
         marker.phaseId = phase.id;
+        marker.phaseData = phase;
+        marker.eventData = ev;
 
-        const popupContent = `
-          <div style="font-family: 'Inter', sans-serif; max-width: 250px; color: #1C1A15; padding: 4px;">
-            <div style="font-size: 10px; font-weight: 800; color: ${phaseColor}; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 2px;">
-              FASE ${phase.id} · ${ev.date}
-            </div>
-            <h4 style="font-family: 'Playfair Display', serif; font-size: 14px; margin-bottom: 4px; line-height: 1.3;">${ev.title}</h4>
-            <p style="font-size: 11px; color: #6B5F48; margin-bottom: 6px;">📍 ${ev.location}</p>
-            <p style="font-size: 12px; line-height: 1.45; margin-bottom: 6px;">${ev.summary}</p>
-            <button class="btn btn-sm btn-ghost btn-view-case" style="margin-top: 8px; padding: 4px 8px;">Lihat Kasus</button>
-          </div>
-        `;
-        
-        marker.bindPopup(popupContent);
+        marker.bindPopup(buildMapPopupContent(phase, ev, activeLens), {
+          maxWidth: 320,
+          minWidth: 290,
+          autoPan: true,
+          autoPanPaddingTopLeft: [60, 74],
+          autoPanPaddingBottomRight: [230, 28],
+          className: 'archive-leaflet-popup'
+        });
         marker.addTo(AppState.mapInstance);
         AppState.mapMarkers.push(marker);
       });
     });
-
-    // Add event listeners to "Lihat Kasus" buttons in popups
-    setTimeout(() => {
-      document.querySelectorAll('.btn-view-case').forEach(btn => {
-        btn.addEventListener('click', (e) => {
-          e.stopPropagation();
-          const popup = e.target.closest('.leaflet-popup');
-          if (popup) {
-            popup.close();
-          }
-        });
-      });
-    }, 100);
   }
 
   function filterMapByPhase(phaseId) {
     if (!AppState.mapInstance) return;
+    AppState.mapActivePhaseFilter = phaseId;
+    AppState.selectedMapEvent = null;
     AppState.mapMarkers.forEach(marker => {
       if (!phaseId || marker.phaseId === phaseId) {
         AppState.mapInstance.addLayer(marker);
@@ -1176,6 +1492,7 @@ document.addEventListener('DOMContentLoaded', () => {
         AppState.mapInstance.removeLayer(marker);
       }
     });
+    renderMapLensMaterial(AppState.mapLens || 'contemporary');
   }
 
   // ------------------------------------------------------------------------

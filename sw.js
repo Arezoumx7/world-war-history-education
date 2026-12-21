@@ -7,7 +7,7 @@
  */
 
 const CACHE_NAME = 'jejak-perang-v1';
-const CACHE_VERSION = 'v1.3.0';
+const CACHE_VERSION = 'v1.4.0';
 const FULL_CACHE_NAME = `${CACHE_NAME}-${CACHE_VERSION}`;
 
 // Assets to cache for offline functionality
@@ -17,7 +17,11 @@ const ASSETS_TO_CACHE = [
   '/manifest.webmanifest',
   '/assets/css/style.css',
   '/assets/css/map-improvements.css',
+  '/assets/vendor/leaflet/leaflet.css',
+  '/assets/vendor/leaflet/leaflet.js',
   '/assets/js/data.js',
+  '/assets/js/references.js',
+  '/assets/js/map-lenses.js',
   '/assets/js/audio.js',
   '/assets/js/app.js',
   '/assets/js/timeline-3d.js',
@@ -73,8 +77,6 @@ const ASSETS_TO_CACHE = [
 
 // External CDN resources to cache
 const EXTERNAL_ASSETS = [
-  'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css',
-  'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js',
   'https://cdn.jsdelivr.net/npm/three@0.152.2/build/three.min.js',
   'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;0,900;1,400;1,700&display=swap'
 ];
@@ -171,28 +173,18 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Handle other requests (CSS, JS, images)
+  // Handle other requests (CSS, JS, images): Network-First agar pembaruan kode langsung tampil
   event.respondWith(
-    caches.match(request)
-      .then((cachedResponse) => {
-        // Return cached response if available
-        if (cachedResponse) {
-          return cachedResponse;
-        }
-        // Otherwise fetch from network
-        return fetch(request).then((response) => {
-          if (!response || response.status !== 200 || response.type !== 'basic') {
-            return response;
-          }
+    fetch(request)
+      .then((response) => {
+        if (response && response.status === 200 && response.type === 'basic') {
           const responseToCache = response.clone();
           caches.open(FULL_CACHE_NAME)
             .then((cache) => cache.put(request, responseToCache));
-          return response;
-        }).catch(() => {
-          // Network fallback - return cached version
-          return caches.match(request);
-        });
+        }
+        return response;
       })
+      .catch(() => caches.match(request, { ignoreSearch: true }))
   );
 });
 

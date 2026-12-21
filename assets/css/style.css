@@ -371,6 +371,15 @@ p { font-size: 1rem; color: var(--text-body); }
   z-index: 2490;
   height: 3px;
   background: var(--parchment-mid);
+  transition: top 0.3s ease;
+}
+
+.site-nav.scrolled ~ .global-progress {
+  top: 58px;
+}
+
+.site-nav.scrolled ~ .journey-bar {
+  top: 61px;
 }
 
 .global-progress-bar {
@@ -657,6 +666,26 @@ p { font-size: 1rem; color: var(--text-body); }
   margin: 0 auto 48px;
 }
 
+/* Menu utama memiliki 4 kartu: tata 2x2 simetris di tengah agar tidak ada kartu yatim */
+#page-menu .menu-cards {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  max-width: 880px;
+  justify-content: center;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+#page-menu .menu-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+#page-menu .menu-card > div:last-child {
+  margin-top: auto !important;
+  padding-top: 16px;
+}
+
 .menu-card {
   background: var(--cream-white);
   border: 1px solid var(--border-tan);
@@ -846,6 +875,10 @@ p { font-size: 1rem; color: var(--text-body); }
   scrollbar-width: none;
 }
 .phase-tabs::-webkit-scrollbar { display: none; }
+
+/* Pusatkan tab 1-5 tanpa memotong tab pertama saat overflow di layar kecil */
+.phase-tabs .phase-tab:first-child { margin-left: auto; }
+.phase-tabs .phase-tab:last-child { margin-right: auto; }
 
 .phase-tab {
   flex: 0 0 auto;
@@ -2404,7 +2437,8 @@ p { font-size: 1rem; color: var(--text-body); }
     font-size: 1.2rem;
     color: var(--tan-dark);
   }
-  .menu-cards { grid-template-columns: 1fr; }
+  .menu-cards,
+  #page-menu .menu-cards { grid-template-columns: 1fr; }
   .sources-grid { grid-template-columns: 1fr; }
   .flip-card { height: 420px; }
   .case-brief { flex-direction: column; }

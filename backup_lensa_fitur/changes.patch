@@ -1,0 +1,1271 @@
+diff --git a/assets/css/map-improvements.css b/assets/css/map-improvements.css
+index d7fb707..73e7679 100644
+--- a/assets/css/map-improvements.css
++++ b/assets/css/map-improvements.css
+@@ -39,62 +39,92 @@
+ .legend-item:last-child { margin-bottom: 0; }
+ 
+ .legend-color {
+-  width: 16px;
+-  height: 16px;
++  width: 14px;
++  height: 14px;
++  flex-shrink: 0;
+   border-radius: 4px;
+   border: 2px solid var(--parchment);
+   box-shadow: 0 1px 4px rgba(0,0,0,0.2);
+ }
+ 
++.legend-divider {
++  height: 1px;
++  background: rgba(107, 95, 72, 0.25);
++  margin: 10px 0 8px;
++}
++
++.legend-ring-sample {
++  width: 14px;
++  height: 14px;
++  flex-shrink: 0;
++  border-radius: 50%;
++  border: 2px dashed #C77C20;
++  background: rgba(199, 124, 32, 0.14);
++}
++
++.legend-item-gap {
++  font-size: 0.75rem;
++  color: var(--text-muted);
++}
++
+ .legend-phase-1 { background: #8A2A1F; }
+ .legend-phase-2 { background: #B22222; }
+ .legend-phase-3 { background: #CD5C5C; }
+ .legend-phase-4 { background: #D2691E; }
+ .legend-phase-5 { background: #CD853F; }
+ 
+-/* Map Search Bar */
++/* Map Search Bar — ditempatkan di kanan tombol zoom (+/-) agar tidak bertumpuk */
+ .map-search-bar {
+   position: absolute;
+-  top: 16px;
+-  left: 16px;
++  top: 12px;
++  left: 56px;
+   z-index: 800;
+   display: flex;
+-  gap: 8px;
+-  background: rgba(255, 250, 238, 0.95);
++  align-items: center;
++  gap: 6px;
++  background: rgba(255, 250, 238, 0.96);
+   backdrop-filter: blur(8px);
+-  border-radius: 8px;
+-  padding: 8px 12px;
+-  box-shadow: 0 2px 8px var(--shadow-warm);
++  border: 1px solid rgba(107, 95, 72, 0.3);
++  border-radius: 10px;
++  padding: 5px 6px 5px 10px;
++  box-shadow: 0 4px 14px rgba(28, 26, 21, 0.22);
+ }
+ 
+ .map-search-input {
+   background: transparent;
+-  border: 1px solid var(--border-tan);
+-  border-radius: 4px;
+-  padding: 6px 10px;
+-  font-size: 0.85rem;
+-  width: 180px;
++  border: 1px solid transparent;
++  border-radius: 6px;
++  padding: 5px 6px;
++  font-size: 0.82rem;
++  width: 210px;
+   outline: none;
+-  color: var(--text-body);
++  color: #1C1A15;
++}
++
++.map-search-input::placeholder {
++  color: #7A6E58;
+ }
+ 
+ .map-search-input:focus {
+-  border-color: var(--brick);
++  border-color: rgba(138, 42, 31, 0.35);
++  background: rgba(255, 255, 255, 0.6);
+ }
+ 
+ .map-search-btn {
+   background: var(--brick);
+   border: none;
+   color: var(--parchment);
+-  border-radius: 4px;
+-  padding: 6px 12px;
++  border-radius: 7px;
++  padding: 6px 10px;
+   cursor: pointer;
+-  font-size: 0.9rem;
+-  transition: background 0.2s ease;
++  font-size: 0.88rem;
++  line-height: 1;
++  transition: background 0.2s ease, transform 0.15s ease;
+ }
+ 
+ .map-search-btn:hover {
+   background: var(--brick-dark);
++  transform: translateY(-1px);
+ }
+ 
+ /* Map Marker Hover Effects */
+@@ -104,12 +134,11 @@
+   transition: all 0.2s ease;
+ }
+ 
++/* Jangan beri background/border pada container luar .leaflet-popup agar pointer tip tidak terpotong */
+ .leaflet-popup {
+-  background: var(--parchment) !important;
+-  border: 1px solid var(--border-tan) !important;
+-  border-radius: 8px !important;
+-  box-shadow: 0 4px 16px var(--shadow-deep) !important;
+-  max-width: 280px !important;
++  background: transparent !important;
++  border: none !important;
++  box-shadow: none !important;
+ }
+ 
+ /* My Journey Path (visited markers) */
+@@ -177,18 +206,23 @@
+ 
+   .map-search-bar {
+     position: absolute;
+-    top: 16px;
+-    left: 16px;
+-    right: 16px;
+-    justify-content: center;
++    top: 12px;
++    left: 54px;
++    right: 12px;
++    justify-content: space-between;
+     max-width: none;
+     width: auto;
+   }
+ 
+   .map-search-input {
+-    width: 140px;
+-    font-size: 0.75rem;
+-    padding: 4px 8px;
++    width: 100%;
++    min-width: 0;
++    font-size: 0.78rem;
++    padding: 4px 6px;
++  }
++
++  .map-legend {
++    display: none;
+   }
+ 
+   #map { height: 360px; }
+@@ -196,4 +230,494 @@
+   .map-container {
+     height: 360px;
+   }
++}
++
++/* ==========================================================================
++   LENSA INFORMASI PETA: "BERITA SAAT ITU" VS "ARSIP TERUNGKAP"
++   Didesain selaras di atas latar gelap .map-section agar kontras & elegan
++   ========================================================================== */
++.map-lens-panel {
++  background: linear-gradient(135deg, rgba(46, 41, 32, 0.96) 0%, rgba(30, 27, 22, 0.98) 100%);
++  border: 1px solid rgba(201, 169, 110, 0.3);
++  border-radius: 14px;
++  padding: 16px 20px;
++  margin: 18px 0 16px;
++  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 244, 220, 0.06);
++  transition: border-color 0.3s ease, background 0.3s ease;
++}
++
++.map-lens-panel[data-active-lens="contemporary"] {
++  border-color: rgba(214, 152, 64, 0.55);
++  background: linear-gradient(135deg, rgba(64, 48, 25, 0.96) 0%, rgba(34, 28, 20, 0.98) 100%);
++}
++
++.map-lens-panel[data-active-lens="declassified"] {
++  border-color: rgba(114, 156, 191, 0.52);
++  background: linear-gradient(135deg, rgba(32, 49, 64, 0.96) 0%, rgba(23, 32, 40, 0.98) 100%);
++}
++
++.map-lens-header {
++  display: flex;
++  align-items: center;
++  justify-content: space-between;
++  gap: 16px;
++  flex-wrap: wrap;
++}
++
++.map-lens-title {
++  display: flex;
++  flex-direction: column;
++  gap: 3px;
++}
++
++.map-lens-kicker {
++  font-size: 0.72rem;
++  font-weight: 800;
++  letter-spacing: 0.14em;
++  text-transform: uppercase;
++  color: #E3A752;
++}
++
++.map-lens-panel[data-active-lens="declassified"] .map-lens-kicker {
++  color: #8FC0E6;
++}
++
++.map-lens-panel[data-active-lens="summary"] .map-lens-kicker {
++  color: #DF7B6E;
++}
++
++.map-lens-stats {
++  font-size: 0.8rem;
++  color: #D8CEB9;
++}
++
++.map-lens-toggle {
++  display: inline-flex;
++  align-items: center;
++  gap: 4px;
++  padding: 4px;
++  border-radius: 10px;
++  background: rgba(0, 0, 0, 0.34);
++  border: 1px solid rgba(255, 240, 210, 0.14);
++  flex-wrap: wrap;
++}
++
++.lens-btn {
++  display: inline-flex;
++  align-items: center;
++  gap: 7px;
++  border: none;
++  background: transparent;
++  color: #E8DFCC;
++  font-family: var(--font-sans);
++  font-size: 0.8rem;
++  font-weight: 600;
++  padding: 8px 14px;
++  border-radius: 7px;
++  cursor: pointer;
++  transition: background-color 0.22s ease, color 0.22s ease, box-shadow 0.22s ease, transform 0.15s ease;
++}
++
++.lens-btn:hover {
++  background: rgba(255, 244, 220, 0.12);
++  color: #FFFDF7;
++}
++
++.lens-btn:focus-visible {
++  outline: 2px solid #E3A752;
++  outline-offset: 2px;
++}
++
++.lens-btn.active {
++  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.3);
++}
++
++.lens-btn.active[data-lens="contemporary"] {
++  background: #A4651B;
++  color: #FFF9ED;
++}
++
++.lens-btn.active[data-lens="declassified"] {
++  background: #355C7D;
++  color: #F4F9FD;
++}
++
++.lens-btn.active[data-lens="summary"] {
++  background: var(--brick);
++  color: #FAF6EE;
++}
++
++.map-section .map-lens-caption {
++  margin: 12px 0 0;
++  font-size: 0.82rem;
++  line-height: 1.5;
++  color: #D8CEB9;
++  border-top: 1px dashed rgba(216, 206, 185, 0.22);
++  padding-top: 10px;
++}
++
++.map-section .map-lens-caption strong {
++  color: #FBF4E4;
++}
++
++/* Filter fase agar rapi 1 baris di desktop */
++.map-section .map-filter {
++  gap: 6px;
++}
++
++.map-section .map-filter .filter-btn {
++  padding: 6px 12px;
++  font-size: 0.72rem;
++  white-space: nowrap;
++}
++
++/* Transisi tone peta berdasarkan lensa aktif */
++.map-container .leaflet-tile-pane {
++  transition: filter 0.45s ease;
++}
++
++.map-container.map-lens-contemporary .leaflet-tile-pane {
++  filter: sepia(0.42) contrast(1.06) brightness(0.95) saturate(0.85);
++}
++
++.map-container.map-lens-declassified .leaflet-tile-pane {
++  filter: saturate(0.28) contrast(1.1) brightness(0.94) hue-rotate(8deg);
++}
++
++.map-container.map-lens-summary .leaflet-tile-pane {
++  filter: sepia(0.14) contrast(1.02);
++}
++
++/* Pin marker khusus untuk mode lensa */
++.map-pin-dot {
++  width: 26px;
++  height: 26px;
++  border-radius: 50%;
++  color: #FAF6EE;
++  display: flex;
++  align-items: center;
++  justify-content: center;
++  font-size: 11px;
++  font-weight: 800;
++  border: 2px solid #FAF6EE;
++  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
++  cursor: pointer;
++  position: relative;
++  transition: transform 0.2s ease, box-shadow 0.25s ease;
++}
++
++.map-pin-dot:hover {
++  transform: scale(1.18);
++}
++
++.map-pin-dot.pin-lens-contemporary.pin-gap-high::after {
++  content: '';
++  position: absolute;
++  inset: -6px;
++  border-radius: 50%;
++  border: 2px dashed #C77C20;
++  animation: lensRingPulse 2.4s ease-in-out infinite;
++}
++
++.map-pin-dot.pin-lens-declassified.pin-gap-high::after {
++  content: '';
++  position: absolute;
++  inset: -6px;
++  border-radius: 50%;
++  border: 2px solid #C83E2B;
++  box-shadow: 0 0 0 3px rgba(200, 62, 43, 0.16);
++}
++
++@keyframes lensRingPulse {
++  0%, 100% { transform: scale(1); opacity: 0.95; }
++  50% { transform: scale(1.18); opacity: 0.45; }
++}
++
++/* Popup arsip interaktif */
++.archive-leaflet-popup .leaflet-popup-content-wrapper {
++  background: #FAF5EA;
++  color: #1C1A15;
++  border: 1px solid #CFC0A1;
++  border-radius: 12px;
++  box-shadow: 0 12px 30px rgba(28, 26, 21, 0.28);
++  padding: 0;
++  overflow: hidden;
++}
++
++.archive-leaflet-popup .leaflet-popup-tip {
++  background: #FAF5EA;
++}
++
++.archive-leaflet-popup .leaflet-popup-close-button {
++  top: 8px !important;
++  right: 8px !important;
++  width: 24px !important;
++  height: 24px !important;
++  line-height: 22px !important;
++  border-radius: 50%;
++  background: rgba(28, 26, 21, 0.08) !important;
++  color: #3A3327 !important;
++  font-size: 16px !important;
++  font-weight: 700 !important;
++  text-align: center;
++  z-index: 5;
++}
++
++.archive-leaflet-popup .leaflet-popup-close-button:hover {
++  background: rgba(138, 42, 31, 0.16) !important;
++  color: #8A2A1F !important;
++}
++
++.archive-leaflet-popup .leaflet-popup-content {
++  margin: 0;
++  width: 300px !important;
++  max-width: calc(100vw - 64px) !important;
++}
++
++.archive-map-popup {
++  font-family: var(--font-sans);
++  color: #1C1A15;
++  display: flex;
++  flex-direction: column;
++  width: 100%;
++  box-sizing: border-box;
++  padding: 13px 14px 12px;
++}
++
++.popup-scroll-body {
++  max-height: 215px;
++  overflow-y: auto;
++  overflow-x: hidden;
++  overscroll-behavior: contain;
++  padding-right: 4px;
++  margin-top: 2px;
++  scrollbar-width: thin;
++  scrollbar-color: rgba(122, 102, 72, 0.45) transparent;
++}
++
++.popup-scroll-body::-webkit-scrollbar {
++  width: 6px;
++}
++
++.popup-scroll-body::-webkit-scrollbar-track {
++  background: transparent;
++}
++
++.popup-scroll-body::-webkit-scrollbar-thumb {
++  background: rgba(122, 102, 72, 0.42);
++  border-radius: 999px;
++}
++
++.popup-scroll-body::-webkit-scrollbar-thumb:hover {
++  background: rgba(138, 42, 31, 0.6);
++}
++
++.popup-meta-row {
++  display: flex;
++  align-items: center;
++  justify-content: space-between;
++  gap: 8px;
++  flex-wrap: wrap;
++  margin-bottom: 5px;
++  padding-right: 24px;
++}
++
++.popup-phase-tag {
++  font-size: 0.64rem;
++  font-weight: 800;
++  text-transform: uppercase;
++  letter-spacing: 0.08em;
++}
++
++.popup-gap-badge {
++  font-size: 0.6rem;
++  font-weight: 700;
++  padding: 2px 7px;
++  border-radius: 999px;
++  letter-spacing: 0.03em;
++  text-transform: uppercase;
++}
++
++.popup-gap-badge.gap-high {
++  background: rgba(184, 49, 34, 0.13);
++  color: #8E2318;
++  border: 1px solid rgba(184, 49, 34, 0.32);
++}
++
++.popup-gap-badge.gap-medium {
++  background: rgba(196, 128, 32, 0.15);
++  color: #7D500C;
++  border: 1px solid rgba(196, 128, 32, 0.35);
++}
++
++.popup-gap-badge.gap-low {
++  background: rgba(53, 118, 72, 0.14);
++  color: #255734;
++  border: 1px solid rgba(53, 118, 72, 0.3);
++}
++
++.popup-title {
++  font-family: var(--font-serif);
++  font-size: 0.96rem;
++  line-height: 1.3;
++  margin: 0 0 3px;
++  color: #1C1A15;
++}
++
++.popup-location {
++  font-size: 0.72rem;
++  color: #6B5F48;
++  margin: 0 0 8px;
++}
++
++.popup-lens-card {
++  border-radius: 8px;
++  padding: 9px 10px;
++  margin-bottom: 10px;
++  animation: popupLensFade 0.28s ease;
++}
++
++.popup-lens-card.popup-lens-contemporary {
++  background: #F4E7CA;
++  border: 1px dashed rgba(122, 75, 22, 0.45);
++}
++
++.popup-lens-card.popup-lens-declassified {
++  background: #E9EFF4;
++  border: 1px solid rgba(44, 70, 92, 0.32);
++  border-left: 3px solid #2C465C;
++}
++
++@keyframes popupLensFade {
++  from { opacity: 0; transform: translateY(3px); }
++  to { opacity: 1; transform: translateY(0); }
++}
++
++.popup-lens-source {
++  font-size: 0.66rem;
++  font-weight: 700;
++  text-transform: uppercase;
++  letter-spacing: 0.05em;
++  color: #5C4B2C;
++  margin-bottom: 4px;
++}
++
++.popup-lens-declassified .popup-lens-source {
++  color: #2C465C;
++}
++
++.popup-lens-headline {
++  font-family: var(--font-serif);
++  font-size: 0.84rem;
++  font-weight: 700;
++  line-height: 1.35;
++  color: #1C1A15;
++  margin-bottom: 5px;
++}
++
++.popup-lens-text,
++.popup-summary-text {
++  font-size: 0.76rem;
++  line-height: 1.48;
++  color: #2F2A22;
++  margin: 0;
++}
++
++.popup-blindspot {
++  margin-top: 7px;
++  padding-top: 6px;
++  border-top: 1px dotted rgba(122, 75, 22, 0.4);
++  font-size: 0.72rem;
++  line-height: 1.4;
++  color: #7A2319;
++}
++
++.popup-actions {
++  display: flex;
++  flex-direction: column;
++  gap: 6px;
++  margin-top: 8px;
++}
++
++.popup-flip-btn {
++  width: 100%;
++  border: 1px solid rgba(28, 26, 21, 0.22);
++  background: #FFFBF2;
++  color: #1C1A15;
++  border-radius: 7px;
++  padding: 6px 10px;
++  font-family: var(--font-sans);
++  font-size: 0.74rem;
++  font-weight: 700;
++  cursor: pointer;
++  transition: background-color 0.2s ease, border-color 0.2s ease;
++}
++
++.popup-flip-btn:hover {
++  background: #EFE4CE;
++  border-color: rgba(138, 42, 31, 0.45);
++}
++
++.popup-actions .btn-view-case {
++  width: 100%;
++  justify-content: center;
++  padding: 6px 10px;
++  font-size: 0.74rem;
++}
++
++/* Dukungan Dark Mode */
++[data-theme="dark"] .map-lens-panel {
++  background: rgba(34, 31, 25, 0.96);
++  border-color: rgba(201, 169, 110, 0.28);
++}
++
++[data-theme="dark"] .map-lens-panel[data-active-lens="contemporary"] {
++  background: linear-gradient(180deg, rgba(61, 46, 24, 0.92) 0%, rgba(44, 34, 20, 0.96) 100%);
++}
++
++[data-theme="dark"] .map-lens-panel[data-active-lens="declassified"] {
++  background: linear-gradient(180deg, rgba(31, 45, 58, 0.94) 0%, rgba(25, 35, 45, 0.96) 100%);
++}
++
++[data-theme="dark"] .map-lens-toggle {
++  background: rgba(0, 0, 0, 0.28);
++  border-color: rgba(255, 255, 255, 0.14);
++}
++
++[data-theme="dark"] .lens-btn {
++  color: #E7DEC8;
++}
++
++[data-theme="dark"] .map-lens-caption,
++[data-theme="dark"] .map-lens-stats {
++  color: #C9BFA9;
++}
++
++@media (prefers-reduced-motion: reduce) {
++  .map-container .leaflet-tile-pane,
++  .lens-btn,
++  .popup-lens-card,
++  .map-pin-dot {
++    transition: none;
++    animation: none;
++  }
++  .map-pin-dot.pin-lens-contemporary.pin-gap-high::after {
++    animation: none;
++  }
++}
++
++@media (max-width: 768px) {
++  .map-lens-panel {
++    padding: 12px 14px;
++  }
++  .map-lens-toggle {
++    width: 100%;
++    justify-content: stretch;
++  }
++  .lens-btn {
++    flex: 1 1 auto;
++    justify-content: center;
++    font-size: 0.75rem;
++    padding: 7px 10px;
++  }
+ }
+\ No newline at end of file
+diff --git a/assets/css/style.css b/assets/css/style.css
+index 3d772c2..ba5c329 100644
+--- a/assets/css/style.css
++++ b/assets/css/style.css
+@@ -371,6 +371,15 @@ p { font-size: 1rem; color: var(--text-body); }
+   z-index: 2490;
+   height: 3px;
+   background: var(--parchment-mid);
++  transition: top 0.3s ease;
++}
++
++.site-nav.scrolled ~ .global-progress {
++  top: 58px;
++}
++
++.site-nav.scrolled ~ .journey-bar {
++  top: 61px;
+ }
+ 
+ .global-progress-bar {
+@@ -657,6 +666,26 @@ p { font-size: 1rem; color: var(--text-body); }
+   margin: 0 auto 48px;
+ }
+ 
++/* Menu utama memiliki 4 kartu: tata 2x2 simetris di tengah agar tidak ada kartu yatim */
++#page-menu .menu-cards {
++  grid-template-columns: repeat(2, minmax(0, 1fr));
++  max-width: 880px;
++  justify-content: center;
++  margin-left: auto;
++  margin-right: auto;
++}
++
++#page-menu .menu-card {
++  display: flex;
++  flex-direction: column;
++  height: 100%;
++}
++
++#page-menu .menu-card > div:last-child {
++  margin-top: auto !important;
++  padding-top: 16px;
++}
++
+ .menu-card {
+   background: var(--cream-white);
+   border: 1px solid var(--border-tan);
+@@ -2404,7 +2433,8 @@ p { font-size: 1rem; color: var(--text-body); }
+     font-size: 1.2rem;
+     color: var(--tan-dark);
+   }
+-  .menu-cards { grid-template-columns: 1fr; }
++  .menu-cards,
++  #page-menu .menu-cards { grid-template-columns: 1fr; }
+   .sources-grid { grid-template-columns: 1fr; }
+   .flip-card { height: 420px; }
+   .case-brief { flex-direction: column; }
+diff --git a/assets/js/app.js b/assets/js/app.js
+index f9fe9a6..4072644 100644
+--- a/assets/js/app.js
++++ b/assets/js/app.js
+@@ -27,6 +27,8 @@ document.addEventListener('DOMContentLoaded', () => {
+     quizAnswers: [], // [{ qId, selectedIndex, correct }]
+     mapInstance: null,
+     mapMarkers: [],
++    mapLens: 'contemporary', // 'contemporary' | 'declassified' | 'summary'
++    mapActivePhaseFilter: null,
+     hasStarted: false,
+ 
+     load() {
+@@ -892,16 +894,284 @@ document.addEventListener('DOMContentLoaded', () => {
+       // Distance panel
+       addDistanceInfoPanel();
+       
++      initMapLensControls();
+       renderMapFilterButtons();
+       plotAllEventsOnMap();
++      applyMapLens(AppState.mapLens, { silent: true });
+       
+-      // Marker click tracking
++      // Marker click tracking & popup interactive controls
+       setupMarkerInteraction();
++      setupMapPopupHandlers();
+     } else {
+       setTimeout(() => AppState.mapInstance.invalidateSize(), 250);
+     }
+   }
+ 
++  // ==========================================================================
++  // MAP LENS: "BERITA SAAT ITU" VS "ARSIP TERUNGKAP"
++  // ==========================================================================
++  const MAP_LENS_META = {
++    contemporary: {
++      caption: 'Menampilkan gambaran pemberitaan & narasi publik saat peristiwa berlangsung (1919–1945). Titik dengan <strong>cincin putus-putus</strong> memiliki kesenjangan tinggi dibanding arsip pascaperang.'
++    },
++    declassified: {
++      caption: 'Menampilkan temuan arsip resmi & konsensus sejarawan setelah dokumen dibuka pascaperang. Titik dengan <strong>cincin merah solid</strong> menandai peristiwa yang dulunya banyak tertutup/terdistorsi.'
++    },
++    summary: {
++      caption: 'Menampilkan ringkasan arsip netral untuk setiap peristiwa. Pilih <strong>Berita Saat Itu</strong> atau <strong>Arsip Terungkap</strong> untuk membandingkan sudut pandang informasi.'
++    }
++  };
++
++  function getSavedMapLens() {
++    try {
++      const saved = localStorage.getItem('jejak_perang_map_lens');
++      if (saved && MAP_LENS_META[saved]) return saved;
++    } catch (e) {
++      // diabaikan
++    }
++    return 'contemporary';
++  }
++
++  function getMapLensEntry(eventId) {
++    return (window.MAP_LENS_DATA && window.MAP_LENS_DATA[eventId]) ? window.MAP_LENS_DATA[eventId] : null;
++  }
++
++  function getDistortionMeta(level) {
++    if (level === 'tinggi') return { label: 'Kesenjangan Tinggi', cls: 'gap-high' };
++    if (level === 'sedang') return { label: 'Kesenjangan Sedang', cls: 'gap-medium' };
++    return { label: 'Kesenjangan Rendah', cls: 'gap-low' };
++  }
++
++  function initMapLensControls() {
++    AppState.mapLens = getSavedMapLens();
++    const panel = document.getElementById('map-lens-panel');
++    if (!panel) return;
++
++    // Hitung statistik kesenjangan tinggi dari data lensa
++    const statsEl = document.getElementById('map-lens-stats');
++    if (statsEl && window.MAP_LENS_DATA) {
++      const entries = Object.values(window.MAP_LENS_DATA);
++      const highCount = entries.filter(item => item.distortionLevel === 'tinggi').length;
++      statsEl.textContent = `${entries.length} peristiwa · ${highCount} kesenjangan informasi tinggi`;
++    }
++
++    const buttons = panel.querySelectorAll('.lens-btn');
++    buttons.forEach(btn => {
++      btn.addEventListener('click', () => {
++        const nextLens = btn.getAttribute('data-lens');
++        if (!MAP_LENS_META[nextLens] || nextLens === AppState.mapLens) return;
++        applyMapLens(nextLens);
++      });
++    });
++  }
++
++  function applyMapLens(lens, opts = {}) {
++    if (!MAP_LENS_META[lens]) return;
++    AppState.mapLens = lens;
++
++    try {
++      localStorage.setItem('jejak_perang_map_lens', lens);
++    } catch (e) {
++      // diabaikan
++    }
++
++    const panel = document.getElementById('map-lens-panel');
++    if (panel) {
++      panel.dataset.activeLens = lens;
++      panel.querySelectorAll('.lens-btn').forEach(btn => {
++        const isActive = btn.getAttribute('data-lens') === lens;
++        btn.classList.toggle('active', isActive);
++        btn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
++      });
++    }
++
++    const captionEl = document.getElementById('map-lens-caption');
++    if (captionEl) captionEl.innerHTML = MAP_LENS_META[lens].caption;
++
++    const mapContainer = document.querySelector('.map-container');
++    if (mapContainer) {
++      mapContainer.classList.remove('map-lens-contemporary', 'map-lens-declassified', 'map-lens-summary');
++      mapContainer.classList.add(`map-lens-${lens}`);
++    }
++
++    // Perbarui konten popup & tampilan pin untuk setiap marker
++    AppState.mapMarkers.forEach(marker => {
++      if (!marker.phaseData || !marker.eventData) return;
++      const newIcon = buildMapMarkerIcon(marker.phaseData, marker.eventData, lens);
++      marker.setIcon(newIcon);
++      marker.setPopupContent(buildMapPopupContent(marker.phaseData, marker.eventData, lens));
++      if (marker.isPopupOpen && marker.isPopupOpen()) {
++        bindMapPopupElement(marker.getPopup(), marker);
++      }
++    });
++
++    if (!opts.silent) {
++      if (window.ArchiveAudio) {
++        if (typeof window.ArchiveAudio.playPaperFlip === 'function') {
++          window.ArchiveAudio.playPaperFlip();
++        } else {
++          window.ArchiveAudio.playClick();
++        }
++      }
++      const announcer = document.getElementById('page-announcer');
++      if (announcer) {
++        const labelMap = {
++          contemporary: 'Lensa peta diubah ke Berita Saat Itu.',
++          declassified: 'Lensa peta diubah ke Arsip Terungkap.',
++          summary: 'Lensa peta diubah ke Ringkasan.'
++        };
++        announcer.textContent = labelMap[lens] || '';
++      }
++    }
++  }
++
++  function buildMapMarkerIcon(phase, ev, lens) {
++    const phaseColors = {
++      1: '#8A2A1F',
++      2: '#B22222',
++      3: '#CD5C5C',
++      4: '#D2691E',
++      5: '#CD853F'
++    };
++    const phaseColor = phaseColors[phase.id] || '#8A2A1F';
++    const entry = getMapLensEntry(ev.id);
++    const isHighGap = entry && entry.distortionLevel === 'tinggi';
++    const lensClass = lens === 'contemporary'
++      ? (isHighGap ? 'pin-lens-contemporary pin-gap-high' : 'pin-lens-contemporary')
++      : lens === 'declassified'
++        ? (isHighGap ? 'pin-lens-declassified pin-gap-high' : 'pin-lens-declassified')
++        : 'pin-lens-summary';
++
++    return L.divIcon({
++      className: 'custom-map-pin',
++      html: `<div class="map-pin-dot ${lensClass}" style="background-color: ${phaseColor};">${phase.id}</div>`,
++      iconSize: [28, 28],
++      iconAnchor: [14, 14],
++      popupAnchor: [0, -16]
++    });
++  }
++
++  function buildMapPopupContent(phase, ev, activeLens) {
++    const phaseColors = {
++      1: '#8A2A1F',
++      2: '#B22222',
++      3: '#CD5C5C',
++      4: '#D2691E',
++      5: '#CD853F'
++    };
++    const phaseColor = phaseColors[phase.id] || '#8A2A1F';
++    const entry = getMapLensEntry(ev.id);
++    const gap = entry ? getDistortionMeta(entry.distortionLevel) : null;
++    const gapBadge = gap
++      ? `<span class="popup-gap-badge ${gap.cls}">${escapeHtml(gap.label)}</span>`
++      : '';
++
++    let bodyHtml = '';
++    let flipBtnHtml = '';
++
++    if (entry && activeLens === 'contemporary') {
++      bodyHtml = `
++        <div class="popup-lens-card popup-lens-contemporary">
++          <div class="popup-lens-source">📰 ${escapeHtml(entry.contemporary.source)}</div>
++          <div class="popup-lens-headline">“${escapeHtml(entry.contemporary.headline)}”</div>
++          <p class="popup-lens-text">${escapeHtml(entry.contemporary.narrative)}</p>
++          <div class="popup-blindspot">
++            <strong>Yang tertutup saat itu:</strong> ${escapeHtml(entry.contemporary.blindSpot)}
++          </div>
++        </div>
++      `;
++      flipBtnHtml = `<button type="button" class="popup-flip-btn" data-event-id="${escapeHtml(ev.id)}" data-target-lens="declassified">⇄ Lihat Arsip Terungkap</button>`;
++    } else if (entry && activeLens === 'declassified') {
++      bodyHtml = `
++        <div class="popup-lens-card popup-lens-declassified">
++          <div class="popup-lens-source">🗂️ ${escapeHtml(entry.declassified.source)} · Terungkap ${escapeHtml(entry.declassified.revealYear)}</div>
++          <div class="popup-lens-headline">${escapeHtml(entry.declassified.headline)}</div>
++          <p class="popup-lens-text">${escapeHtml(entry.declassified.narrative)}</p>
++        </div>
++      `;
++      flipBtnHtml = `<button type="button" class="popup-flip-btn" data-event-id="${escapeHtml(ev.id)}" data-target-lens="contemporary">⇄ Bandingkan Berita Saat Itu</button>`;
++    } else {
++      bodyHtml = `<p class="popup-summary-text">${escapeHtml(ev.summary)}</p>`;
++      if (entry) {
++        flipBtnHtml = `<button type="button" class="popup-flip-btn" data-event-id="${escapeHtml(ev.id)}" data-target-lens="contemporary">⇄ Lihat Berita Saat Itu</button>`;
++      }
++    }
++
++    const caseObj = ARCHIVE_DATA.cases.find(c => c.phaseId === phase.id);
++    const caseBtnHtml = caseObj
++      ? `<button type="button" class="btn btn-sm btn-ghost btn-view-case" data-case-id="${caseObj.id}">Buka Kasus Fase ${phase.id} →</button>`
++      : '';
++
++    return `
++      <div class="archive-map-popup" data-popup-lens="${escapeHtml(activeLens)}">
++        <div class="popup-meta-row">
++          <span class="popup-phase-tag" style="color: ${phaseColor};">FASE ${phase.id} · ${escapeHtml(ev.date)}</span>
++          ${gapBadge}
++        </div>
++        <div class="popup-scroll-body">
++          <h4 class="popup-title">${escapeHtml(ev.title)}</h4>
++          <p class="popup-location">📍 ${escapeHtml(ev.location)}</p>
++          ${bodyHtml}
++        </div>
++        <div class="popup-actions">
++          ${flipBtnHtml}
++          ${caseBtnHtml}
++        </div>
++      </div>
++    `;
++  }
++
++  function bindMapPopupElement(popup, marker) {
++    const popupEl = popup && popup.getElement ? popup.getElement() : null;
++    if (!popupEl) return;
++
++    const flipBtn = popupEl.querySelector('.popup-flip-btn');
++    if (flipBtn) {
++      flipBtn.addEventListener('click', (ev) => {
++        ev.preventDefault();
++        ev.stopPropagation();
++        const targetLens = flipBtn.getAttribute('data-target-lens');
++        if (marker && marker.phaseData && marker.eventData && targetLens) {
++          if (window.ArchiveAudio) {
++            if (typeof window.ArchiveAudio.playPaperFlip === 'function') {
++              window.ArchiveAudio.playPaperFlip();
++            } else {
++              window.ArchiveAudio.playClick();
++            }
++          }
++          popup.setContent(buildMapPopupContent(marker.phaseData, marker.eventData, targetLens));
++          bindMapPopupElement(popup, marker);
++        }
++      });
++    }
++
++    const caseBtn = popupEl.querySelector('.btn-view-case');
++    if (caseBtn) {
++      caseBtn.addEventListener('click', (ev) => {
++        ev.preventDefault();
++        ev.stopPropagation();
++        const caseId = parseInt(caseBtn.getAttribute('data-case-id'), 10);
++        if (window.ArchiveAudio) window.ArchiveAudio.playClick();
++        popup.remove();
++        if (Number.isInteger(caseId)) {
++          AppState.activeCaseId = caseId;
++          renderCaseSelector();
++          renderCase(caseId);
++        }
++        showPage('page-detektif');
++      });
++    }
++  }
++
++  function setupMapPopupHandlers() {
++    if (!AppState.mapInstance) return;
++    AppState.mapInstance.on('popupopen', (e) => {
++      const popup = e.popup;
++      const marker = AppState.mapMarkers.find(m => m.getPopup() === popup);
++      bindMapPopupElement(popup, marker);
++    });
++  }
++
+   // ==========================================================================
+   // MAP LEGEND
+   // ==========================================================================
+@@ -924,12 +1194,17 @@ document.addEventListener('DOMContentLoaded', () => {
+       </div>
+       <div class="legend-item">
+         <div class="legend-color legend-phase-4"></div>
+-        <span>Fase 4: Kemanusiaan & Perdamaian</span>
++        <span>Fase 4: Kemanusiaan</span>
+       </div>
+       <div class="legend-item">
+         <div class="legend-color legend-phase-5"></div>
+         <span>Fase 5: Pascaperang</span>
+       </div>
++      <div class="legend-divider"></div>
++      <div class="legend-item legend-item-gap">
++        <div class="legend-ring-sample" aria-hidden="true"></div>
++        <span>Cincin: kesenjangan tinggi</span>
++      </div>
+     `;
+     document.querySelector('.map-container').appendChild(legendContainer);
+   }
+@@ -941,8 +1216,8 @@ document.addEventListener('DOMContentLoaded', () => {
+     const searchContainer = document.createElement('div');
+     searchContainer.className = 'map-search-bar';
+     searchContainer.innerHTML = `
+-      <input type="text" class="map-search-input" placeholder="Cari lokasi, judul, atau tanggal..." />
+-      <button class="map-search-btn" id="map-search-btn">🔍</button>
++      <input type="text" class="map-search-input" placeholder="Cari lokasi, judul, tahun..." aria-label="Cari peristiwa di peta" />
++      <button type="button" class="map-search-btn" id="map-search-btn" title="Cari di peta" aria-label="Cari di peta">🔍</button>
+     `;
+     document.querySelector('.map-container').appendChild(searchContainer);
+ 
+@@ -1086,64 +1361,34 @@ document.addEventListener('DOMContentLoaded', () => {
+     AppState.mapMarkers.forEach(m => AppState.mapInstance.removeLayer(m));
+     AppState.mapMarkers = [];
+ 
+-    // Phase colors - each phase gets its own color
+-    const phaseColors = {
+-      1: '#8A2A1F', // brick dark - Jalan Menuju Perang
+-      2: '#B22222', // fire brick - Perang Eropa
+-      3: '#CD5C5C', // indian red - Pasifik & Asia
+-      4: '#D2691E', // chocolate - Kemanusiaan & Perdamaian
+-      5: '#CD853F'  // peru - Pascaperang
+-    };
++    const activeLens = AppState.mapLens || 'contemporary';
+ 
+     ARCHIVE_DATA.phases.forEach(phase => {
+-      const phaseColor = phaseColors[phase.id] || '#8A2A1F';
+-      
+       phase.events.forEach(ev => {
+-        const customIcon = L.divIcon({
+-          className: 'custom-map-pin',
+-          html: `<div style="background-color: ${phaseColor}; color: #FAF6EE; width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: bold; border: 2px solid #FAF6EE; box-shadow: 0 2px 8px rgba(0,0,0,0.45); cursor: pointer; transition: transform 0.2s ease;">${phase.id}</div>`,
+-          iconSize: [24, 24],
+-          iconAnchor: [12, 12],
+-          popupAnchor: [0, -14]
++        const marker = L.marker(ev.coords, {
++          icon: buildMapMarkerIcon(phase, ev, activeLens)
+         });
+-
+-        const marker = L.marker(ev.coords, { icon: customIcon });
+         marker.phaseId = phase.id;
+-
+-        const popupContent = `
+-          <div style="font-family: 'Inter', sans-serif; max-width: 250px; color: #1C1A15; padding: 4px;">
+-            <div style="font-size: 10px; font-weight: 800; color: ${phaseColor}; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 2px;">
+-              FASE ${phase.id} · ${ev.date}
+-            </div>
+-            <h4 style="font-family: 'Playfair Display', serif; font-size: 14px; margin-bottom: 4px; line-height: 1.3;">${ev.title}</h4>
+-            <p style="font-size: 11px; color: #6B5F48; margin-bottom: 6px;">📍 ${ev.location}</p>
+-            <p style="font-size: 12px; line-height: 1.45; margin-bottom: 6px;">${ev.summary}</p>
+-            <button class="btn btn-sm btn-ghost btn-view-case" style="margin-top: 8px; padding: 4px 8px;">Lihat Kasus</button>
+-          </div>
+-        `;
+-        
+-        marker.bindPopup(popupContent);
++        marker.phaseData = phase;
++        marker.eventData = ev;
++
++        marker.bindPopup(buildMapPopupContent(phase, ev, activeLens), {
++          maxWidth: 320,
++          minWidth: 290,
++          autoPan: true,
++          autoPanPaddingTopLeft: [60, 74],
++          autoPanPaddingBottomRight: [230, 28],
++          className: 'archive-leaflet-popup'
++        });
+         marker.addTo(AppState.mapInstance);
+         AppState.mapMarkers.push(marker);
+       });
+     });
+-
+-    // Add event listeners to "Lihat Kasus" buttons in popups
+-    setTimeout(() => {
+-      document.querySelectorAll('.btn-view-case').forEach(btn => {
+-        btn.addEventListener('click', (e) => {
+-          e.stopPropagation();
+-          const popup = e.target.closest('.leaflet-popup');
+-          if (popup) {
+-            popup.close();
+-          }
+-        });
+-      });
+-    }, 100);
+   }
+ 
+   function filterMapByPhase(phaseId) {
+     if (!AppState.mapInstance) return;
++    AppState.mapActivePhaseFilter = phaseId;
+     AppState.mapMarkers.forEach(marker => {
+       if (!phaseId || marker.phaseId === phaseId) {
+         AppState.mapInstance.addLayer(marker);
+diff --git a/index.html b/index.html
+index 04f3627..060ff3f 100644
+--- a/index.html
++++ b/index.html
+@@ -35,10 +35,10 @@
+   <link rel="stylesheet" href="assets/vendor/leaflet/leaflet.css" />
+ 
+   <!-- Main Stylesheet -->
+-  <link rel="stylesheet" href="assets/css/style.css">
++  <link rel="stylesheet" href="assets/css/style.css?v=1.4.0">
+ 
+-  <!-- Map Improvements CSS (Legend, Search, Responsive) -->
+-  <link rel="stylesheet" href="assets/css/map-improvements.css">
++  <!-- Map Improvements CSS (Legend, Search, Lens, Responsive) -->
++  <link rel="stylesheet" href="assets/css/map-improvements.css?v=1.4.0">
+ </head>
+ 
+ <body>
+@@ -375,7 +375,34 @@
+         <div style="max-width: 1000px; margin: 0 auto;">
+           <div class="section-label" style="color: var(--brick-light);">Peta Dunia Kearsipan</div>
+           <h3>Sebaran Titik Peristiwa Bersejarah</h3>
+-          <p>Klik titik penanda merah pada peta untuk melihat koordinat peristiwa dan melompat ke lokasi bersejarah.</p>
++          <p>Klik penanda pada peta untuk membandingkan bagaimana peristiwa diberitakan saat itu dengan temuan arsip pascaperang.</p>
++
++          <!-- Lensa Informasi Peta: Berita Saat Itu vs Arsip Terungkap -->
++          <div class="map-lens-panel" id="map-lens-panel" aria-label="Lensa informasi peta">
++            <div class="map-lens-header">
++              <div class="map-lens-title">
++                <span class="map-lens-kicker">Lensa Informasi</span>
++                <span class="map-lens-stats" id="map-lens-stats">Membandingkan narasi publik &amp; arsip pascaperang</span>
++              </div>
++              <div class="map-lens-toggle" role="group" aria-label="Pilih sudut pandang informasi peta">
++                <button type="button" class="lens-btn active" data-lens="contemporary" aria-pressed="true">
++                  <span class="lens-btn-icon" aria-hidden="true">📰</span>
++                  <span>Berita Saat Itu</span>
++                </button>
++                <button type="button" class="lens-btn" data-lens="declassified" aria-pressed="false">
++                  <span class="lens-btn-icon" aria-hidden="true">🗂️</span>
++                  <span>Arsip Terungkap</span>
++                </button>
++                <button type="button" class="lens-btn" data-lens="summary" aria-pressed="false">
++                  <span class="lens-btn-icon" aria-hidden="true">⚖️</span>
++                  <span>Ringkasan</span>
++                </button>
++              </div>
++            </div>
++            <p class="map-lens-caption" id="map-lens-caption" role="status" aria-live="polite">
++              Menampilkan gambaran pemberitaan &amp; narasi publik saat peristiwa berlangsung (1919–1945). Titik berbingkai putus-putus memiliki <strong>kesenjangan tinggi</strong> dibanding arsip pascaperang.
++            </p>
++          </div>
+ 
+           <!-- Filter Map by Phase -->
+           <div class="map-filter" id="map-filter-container"></div>
+@@ -717,6 +744,9 @@
+   <!-- Referensi & sitasi -->
+   <script src="assets/js/references.js"></script>
+ 
++  <!-- Data Lensa Informasi Peta (Berita Saat Itu vs Arsip Terungkap) -->
++  <script src="assets/js/map-lenses.js?v=1.4.0"></script>
++
+   <!-- Modul Fitur Lanjutan -->
+   <script src="assets/js/timeline-3d.js"></script>
+   <script src="assets/js/timeline-animation.js"></script>
+@@ -731,7 +761,7 @@
+   <script src="assets/js/audio.js"></script>
+ 
+   <!-- Logika Aplikasi Utama -->
+-  <script src="assets/js/app.js"></script>
++  <script src="assets/js/app.js?v=1.4.0"></script>
+ 
+   <!-- PWA: Service Worker Registration -->
+   <script>
+diff --git a/sw.js b/sw.js
+index 5d8455c..790c9d6 100644
+--- a/sw.js
++++ b/sw.js
+@@ -7,7 +7,7 @@
+  */
+ 
+ const CACHE_NAME = 'jejak-perang-v1';
+-const CACHE_VERSION = 'v1.2.0';
++const CACHE_VERSION = 'v1.4.0';
+ const FULL_CACHE_NAME = `${CACHE_NAME}-${CACHE_VERSION}`;
+ 
+ // Assets to cache for offline functionality
+@@ -17,7 +17,11 @@ const ASSETS_TO_CACHE = [
+   '/manifest.webmanifest',
+   '/assets/css/style.css',
+   '/assets/css/map-improvements.css',
++  '/assets/vendor/leaflet/leaflet.css',
++  '/assets/vendor/leaflet/leaflet.js',
+   '/assets/js/data.js',
++  '/assets/js/references.js',
++  '/assets/js/map-lenses.js',
+   '/assets/js/audio.js',
+   '/assets/js/app.js',
+   '/assets/js/timeline-3d.js',
+@@ -36,8 +40,6 @@ const ASSETS_TO_CACHE = [
+ 
+ // External CDN resources to cache
+ const EXTERNAL_ASSETS = [
+-  'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css',
+-  'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js',
+   'https://cdn.jsdelivr.net/npm/three@0.152.2/build/three.min.js',
+   'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;0,900;1,400;1,700&display=swap'
+ ];
+@@ -134,28 +136,18 @@ self.addEventListener('fetch', (event) => {
+     return;
+   }
+ 
+-  // Handle other requests (CSS, JS, images)
++  // Handle other requests (CSS, JS, images): Network-First agar pembaruan kode langsung tampil
+   event.respondWith(
+-    caches.match(request)
+-      .then((cachedResponse) => {
+-        // Return cached response if available
+-        if (cachedResponse) {
+-          return cachedResponse;
+-        }
+-        // Otherwise fetch from network
+-        return fetch(request).then((response) => {
+-          if (!response || response.status !== 200 || response.type !== 'basic') {
+-            return response;
+-          }
++    fetch(request)
++      .then((response) => {
++        if (response && response.status === 200 && response.type === 'basic') {
+           const responseToCache = response.clone();
+           caches.open(FULL_CACHE_NAME)
+             .then((cache) => cache.put(request, responseToCache));
+-          return response;
+-        }).catch(() => {
+-          // Network fallback - return cached version
+-          return caches.match(request);
+-        });
++        }
++        return response;
+       })
++      .catch(() => caches.match(request, { ignoreSearch: true }))
+   );
+ });
+ 

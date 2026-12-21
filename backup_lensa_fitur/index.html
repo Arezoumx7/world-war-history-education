@@ -1,0 +1,1031 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Jejak Perang: Detektif Sumber WW2 — Balai Arsip Sejarah Digital</title>
+  <meta name="description" content="Jejak Perang: Detektif Sumber WW2 adalah media pembelajaran sejarah interaktif untuk melatih literasi sumber, mengenali propaganda, dan memahami Perang Dunia II dari berbagai perspektif.">
+  <meta name="theme-color" content="#1C1A15">
+  <meta property="og:title" content="Jejak Perang: Detektif Sumber WW2">
+  <meta property="og:description" content="Uji kredibilitas sumber sejarah, bedakan sumber primer dan sekunder, serta kenali bias di balik dokumen Perang Dunia II.">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="id_ID">
+  <link rel="icon" type="image/svg+xml" href="assets/images/favicon.svg">
+
+  <!-- PWA: Web App Manifest -->
+  <link rel="manifest" href="manifest.webmanifest">
+
+  <!-- PWA: iOS/Mobile Support -->
+  <link rel="icon" type="image/png" sizes="192x192" href="assets/icons/icon-192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/icons/apple-touch-icon.png">
+  <link rel="apple-touch-icon" sizes="120x120" href="assets/icons/apple-touch-icon-120.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Jejak Perang">
+
+  <!-- Google Fonts: Playfair Display (Serif) & Inter (Sans) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;0,900;1,400;1,700&display=swap"
+    rel="stylesheet">
+
+  <!-- Leaflet CSS (disimpan lokal agar tetap berfungsi tanpa CDN) -->
+  <link rel="stylesheet" href="assets/vendor/leaflet/leaflet.css" />
+
+  <!-- Main Stylesheet -->
+  <link rel="stylesheet" href="assets/css/style.css?v=1.4.0">
+
+  <!-- Map Improvements CSS (Legend, Search, Lens, Responsive) -->
+  <link rel="stylesheet" href="assets/css/map-improvements.css?v=1.4.0">
+</head>
+
+<body>
+
+  <a class="skip-link" href="#main-content">Lewati ke konten utama</a>
+  <div id="page-announcer" class="sr-only" aria-live="polite"></div>
+
+  <noscript>
+    <div class="noscript-warning">
+      JavaScript nonaktif. Aktifkan JavaScript untuk menggunakan garis waktu, peta, kartu sumber, dan kuis interaktif.
+    </div>
+  </noscript>
+
+  <!-- LAYER TEKSTUR KERTAS ARSIP ANTIK -->
+  <div class="paper-texture-overlay" aria-hidden="true"></div>
+
+  <!-- LOADING SCREEN -->
+  <div id="loading-screen">
+    <div class="loading-logo">BALAI ARSIP SEJARAH</div>
+    <div class="diamond-divider" style="width: 120px;"><span></span></div>
+    <div class="loading-dots">
+      <div class="loading-dot"></div>
+      <div class="loading-dot"></div>
+      <div class="loading-dot"></div>
+    </div>
+    <p style="font-size: 0.75rem; color: var(--tan); letter-spacing: 0.15em; text-transform: uppercase;">
+      Membuka Dokumen Rahasia...
+    </p>
+  </div>
+
+  <!-- NAVIGASI UTAMA -->
+  <nav class="site-nav" id="main-nav" aria-label="Navigasi utama">
+    <a href="#" class="nav-logo" data-page="page-menu" aria-label="Jejak Perang, kembali ke menu utama">
+      <div class="logo-mark">JP</div>
+      <div>
+        <span>Jejak Perang</span>
+        <span
+          style="display: block; font-size: 0.62rem; color: var(--brick); font-family: var(--font-sans); letter-spacing: 0.1em; text-transform: uppercase;">
+          Detektif Sumber WW2
+        </span>
+      </div>
+    </a>
+
+    <ul class="nav-links">
+      <li><a href="#" data-page="page-menu">Menu</a></li>
+      <li><a href="#" data-page="page-jelajah">Jelajah</a></li>
+      <li><a href="#" data-page="page-detektif" style="color: var(--brick); font-weight: 700;">Detektif Sumber</a></li>
+      <li><a href="#" data-page="page-kuis">Kuis</a></li>
+      <li><a href="#" data-page="page-skor">Skor & Lencana</a></li>
+    </ul>
+
+    <div class="nav-controls">
+      <button class="btn-mute" id="btn-dark-mode" type="button" title="Ubah Mode Gelap/Terang" aria-label="Ubah mode gelap atau terang">🌙</button>
+      <button class="btn-mute" id="btn-mute" type="button" title="Nyalakan/Matikan Suara" aria-label="Nyalakan atau matikan suara" aria-pressed="false">🔊</button>
+      <button class="mobile-menu-btn" id="mobile-menu-btn" type="button" title="Buka Menu" aria-label="Buka menu navigasi" aria-expanded="false" aria-controls="mobile-nav">☰</button>
+    </div>
+  </nav>
+
+  <!-- MOBILE NAV DRAWER -->
+  <div class="mobile-nav" id="mobile-nav" role="dialog" aria-modal="true" aria-label="Menu navigasi seluler"
+    aria-hidden="true" inert>
+    <div class="mobile-nav-backdrop"></div>
+    <div class="mobile-nav-drawer">
+      <div
+        style="font-family: var(--font-serif); font-size: 1.1rem; color: var(--near-black); margin-bottom: 12px; border-bottom: 1px solid var(--border-tan); padding-bottom: 8px;">
+        Balai Arsip Perang
+      </div>
+      <a href="#" data-page="page-intro">Intro Arsip</a>
+      <a href="#" data-page="page-briefing">Briefing Arsiparis</a>
+      <a href="#" data-page="page-menu">Menu Utama</a>
+      <a href="#" data-page="page-jelajah">Mode Jelajah (Garis Waktu & Peta)</a>
+      <a href="#" data-page="page-detektif" style="color: var(--brick); font-weight: 700;">Mode Detektif Sumber</a>
+      <a href="#" data-page="page-kuis">Mode Kuis Evaluasi</a>
+      <a href="#" data-page="page-skor">Skor & Lencana Peneliti</a>
+    </div>
+  </div>
+
+  <!-- GLOBAL PROGRESS BAR -->
+  <div class="global-progress">
+    <div class="global-progress-bar" id="global-progress-bar"></div>
+  </div>
+
+  <!-- PENANDA PERJALANAN 5 TAHAP: Pembuka → Penjelajahan → Kasus Detektif → Pengungkapan → Penutup -->
+  <nav class="journey-bar" id="journey-bar" aria-label="Perjalanan sebagai Peneliti Arsip"></nav>
+
+  <main id="main-content">
+    <!-- ====================================================================
+       1. HALAMAN INTRO / HERO (SCENE 1)
+       ==================================================================== -->
+    <section class="page active" id="page-intro">
+      <div class="hero-bg"></div>
+      <canvas id="hero-particles" class="hero-particles-canvas" aria-hidden="true"></canvas>
+      <div class="hero-content">
+        <div class="hero-stamp">DOKUMEN KEARSIPAN RESMI</div>
+
+        <h1 class="hero-title">
+          <span class="title-accent">Penyelidikan Kritis Sejarah</span>
+          JEJAK PERANG
+          <span
+            style="display: block; font-size: 0.45em; letter-spacing: 0.18em; font-family: var(--font-sans); color: var(--tan); text-transform: uppercase; margin-top: 6px;">
+            Detektif Sumber Perang Dunia II
+          </span>
+        </h1>
+
+        <div class="hero-divider"></div>
+
+        <!-- Typewriter Text Box -->
+        <div class="hero-typewriter">
+          "<span id="hero-typewriter-text"></span>"<span class="typewriter-cursor"></span>
+        </div>
+        <div class="hero-attribution">— Arsiparis Senior, Balai Arsip Perang Dunia</div>
+
+        <!-- Peringatan Konten Sensitif -->
+        <div class="hero-warning">
+          <div class="warn-icon">⚠️</div>
+          <div>
+            <strong>Peringatan Arsip Sejarah:</strong> Website ini memuat materi perang sesungguhnya, termasuk genosida
+            Holocaust, foto arsip perang, kerja paksa Romusha, dan korban kemanusiaan untuk tujuan edukasi kritis dan
+            literasi sumber sejarah.
+          </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="hero-actions">
+          <button class="btn btn-primary btn-lg" id="btn-start-mission">
+            <span class="icon">🔍</span> Mulai Misi Detektif
+          </button>
+          <button class="btn btn-ghost" data-page="page-jelajah"
+            style="color: var(--parchment); border-color: rgba(168,151,120,0.5);">
+            Jelajahi Garis Waktu
+          </button>
+        </div>
+
+        <div class="hero-scroll-hint">
+          <span>Klik Mulai untuk Membuka Arsip</span>
+          <span>↓</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+       1b. TAHAP 1 · PEMBUKA — BRIEFING ARSIPARIS (CARA MEMERIKSA SUMBER)
+       ==================================================================== -->
+    <section class="page" id="page-briefing">
+      <div class="menu-header">
+        <div class="section-label">Tahap 1 · Pembuka</div>
+        <h2>Briefing Arsiparis Senior</h2>
+        <div class="diamond-divider" style="max-width: 180px; margin: 12px auto;"><span></span></div>
+        <p>
+          "Selamat datang, peneliti baru. Misimu: menguji sumber sejarah yang saling bertentangan. Sebelum membuka
+          berkas, hafalkan tiga pertanyaan yang kami ajukan pada setiap dokumen."
+        </p>
+      </div>
+
+      <div class="menu-cards briefing-cards">
+        <div class="menu-card info-card">
+          <span class="roman">1</span>
+          <span class="card-icon">👤</span>
+          <span class="stamp stamp-tan">Pertanyaan Pertama</span>
+          <h3 style="margin-top: 8px;">Siapa penulisnya?</h3>
+          <p>Saksi mata, pejabat, wartawan, atau sejarawan? Posisi penulis menentukan apa yang ia lihat, dan apa yang ia
+            pilih untuk tidak ditulis.</p>
+        </div>
+        <div class="menu-card info-card">
+          <span class="roman">2</span>
+          <span class="card-icon">📅</span>
+          <span class="stamp stamp-tan">Pertanyaan Kedua</span>
+          <h3 style="margin-top: 8px;">Kapan ditulis?</h3>
+          <p>Sumber <strong>primer</strong> dibuat pada masa peristiwa. Sumber <strong>sekunder</strong> disusun
+            belakangan: lebih lengkap, tetapi jauh dari kejadian.</p>
+        </div>
+        <div class="menu-card info-card">
+          <span class="roman">3</span>
+          <span class="card-icon">🎯</span>
+          <span class="stamp stamp-tan">Pertanyaan Ketiga</span>
+          <h3 style="margin-top: 8px;">Untuk siapa?</h3>
+          <p>Pidato untuk rakyat, telegram untuk komandan, buku untuk pembaca modern. Siapa yang dituju memengaruhi apa
+            yang ditulis.</p>
+        </div>
+      </div>
+
+      <div class="briefing-route">
+        <h4>Jalur Misimu</h4>
+        <p>
+          <strong>I. Jelajah</strong> memahami konteks tiap fase &rarr;
+          <strong>II. Detektif Sumber</strong> membaca, membandingkan, menilai, lalu menerima penjelasan &rarr;
+          <strong>III. Quiz</strong> menguji pemahamanmu.
+        </p>
+      </div>
+
+      <div class="hero-actions" style="justify-content: center; margin: 8px auto 60px;">
+        <button class="btn btn-primary btn-lg" data-page="page-menu">Masuk ke Balai Arsip ▶</button>
+        <button class="btn btn-ghost" data-page="page-intro">◀ Kembali</button>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+       2. HALAMAN MENU UTAMA (SCENE 2)
+       ==================================================================== -->
+    <section class="page" id="page-menu">
+      <div class="menu-header">
+        <div class="section-label">Pusat Investigasi Peneliti</div>
+        <h2>Pilih Jalur Penelusuran</h2>
+        <div class="diamond-divider" style="max-width: 180px; margin: 12px auto;"><span></span></div>
+        <p>
+          Sebagai peneliti arsip baru, Anda bebas memilih cara belajar: pahami garis besar peristiwa di Mode Jelajah,
+          selidiki dokumen kontradiktif di Mode Detektif, atau uji pemahaman Anda di Mode Kuis.
+        </p>
+      </div>
+
+      <!-- Tiga Kartu Pilihan Mode -->
+      <div class="menu-cards">
+        <!-- KARTU 1: JELAJAH -->
+        <div class="menu-card" data-page="page-jelajah">
+          <span class="roman">I</span>
+          <span class="card-icon">🗺️</span>
+          <span class="stamp stamp-tan">Eksplorasi Konteks</span>
+          <h3 style="margin-top: 8px;">Jelajah Peristiwa</h3>
+          <p>
+            Pelajari garis waktu 5 fase perang dari 1919 hingga 1945, dilengkapi peta interaktif lokasi peristiwa
+            krusial di seluruh dunia.
+          </p>
+          <div class="card-progress">
+            <div class="card-progress-bar" id="menu-jelajah-bar"></div>
+          </div>
+          <div style="margin-top: 16px;">
+            <button class="btn btn-ghost btn-sm">Buka Garis Waktu & Peta ▶</button>
+          </div>
+        </div>
+
+        <!-- KARTU 2: DETEKTIF SUMBER (FEATURED) -->
+        <div class="menu-card featured" data-page="page-detektif"
+          style="border: 2px solid var(--brick); background: #FFFDF9;">
+          <span class="roman">II</span>
+          <span class="card-badge">Inti Proyek · Literasi Kritis</span>
+          <span class="card-icon">🔍</span>
+          <h3>Detektif Sumber</h3>
+          <p>
+            Bandingkan laporan saksi mata, koran propaganda fasis, dan riset sejarawan modern. Uji kredibilitas setiap
+            dokumen dan temukan alasan di balik perbedaannya!
+          </p>
+          <div class="card-progress">
+            <div class="card-progress-bar" id="menu-detektif-bar"></div>
+          </div>
+          <div style="margin-top: 16px;">
+            <button class="btn btn-primary btn-sm">Mulai Investigasi Dokumen ▶</button>
+          </div>
+        </div>
+
+        <!-- KARTU 3: KUIS -->
+        <div class="menu-card" data-page="page-kuis">
+          <span class="roman">III</span>
+          <span class="card-icon">✍️</span>
+          <span class="stamp stamp-tan">Uji Pemahaman</span>
+          <h3 style="margin-top: 8px;">Quiz Evaluasi</h3>
+          <p>
+            10 pertanyaan pilihan ganda interaktif berbasis dokumen arsip untuk menguji keterampilan membedakan sumber
+            primer dan sekunder.
+          </p>
+          <div class="card-progress">
+            <div class="card-progress-bar" id="menu-kuis-bar"></div>
+          </div>
+          <div style="margin-top: 16px;">
+            <button class="btn btn-ghost btn-sm">Uji Pengetahuan ▶</button>
+          </div>
+        </div>
+
+        <!-- KARTU 4: FITUR LANJUTAN -->
+        <div class="menu-card" data-page="page-advanced">
+          <span class="card-icon">🚀</span>
+          <span class="stamp stamp-red">Advanced</span>
+          <h3 style="margin-top: 8px;">Fitur Lanjutan</h3>
+          <p>
+            Eksplorasi pengalaman belajar dengan Timeline 3D, Animasi Garis Waktu, AR Mode, Narasi Suara, Perbandingan
+            Sumber, dan Gamifikasi.
+          </p>
+          <div style="margin-top: 16px;">
+            <button class="btn btn-sm btn-primary">Buka Fitur Lanjutan ▶</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Overall Progress Box -->
+      <div class="overall-progress">
+        <h4>STATUS INVESTIGASI ANDA</h4>
+        <div class="progress-stats">
+          <div class="stat-item">
+            <span class="stat-value" id="stat-cases-count">0 / 5</span>
+            <span class="stat-label">Kasus Detektif</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-value" id="stat-quiz-score">0 Pts</span>
+            <span class="stat-label">Skor Kuis</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-value" id="stat-global-percent">0%</span>
+            <span class="stat-label">Total Selesai</span>
+          </div>
+        </div>
+        <p class="text-muted" style="font-size: 0.8rem;">
+          Jelajahi 5 fase, selesaikan 5 kasus, dan kerjakan kuis untuk meraih lencana kehormatan <strong>"Arsiparis
+            Utama WW2"</strong>!
+        </p>
+        <button class="btn btn-ghost" id="btn-open-dashboard"
+          style="margin-top: 16px; color: var(--brick); border-color: rgba(138,42,31,0.3);">
+          📊 Lihat Dashboard Progres
+        </button>
+      </div>
+
+      <div class="references-section" id="menu-references"></div>
+    </section>
+
+    <!-- ====================================================================
+       3. HALAMAN JELAJAH: GARIS WAKTU & PETA (SCENE 3 & 4)
+       ==================================================================== -->
+    <section class="page" id="page-jelajah">
+      <div class="jelajah-header">
+        <div class="section-label">Eksplorasi Sejarah Interaktif</div>
+        <h2>Garis Waktu & Peta Teater Perang</h2>
+        <p>"Memahami masa lalu membutuhkan pengetahuan tentang kapan dan di mana peristiwa itu berlangsung."</p>
+      </div>
+
+      <!-- 5 Phase Navigation Tabs -->
+      <div class="phase-tabs" id="phase-tabs"></div>
+
+      <!-- Timeline Content Section -->
+      <div class="timeline-section">
+        <div class="phase-info" id="phase-info"></div>
+        <div class="timeline-list" id="timeline-list"></div>
+      </div>
+
+      <!-- Interactive Map Section -->
+      <div class="map-section">
+        <div style="max-width: 1000px; margin: 0 auto;">
+          <div class="section-label" style="color: var(--brick-light);">Peta Dunia Kearsipan</div>
+          <h3>Sebaran Titik Peristiwa Bersejarah</h3>
+          <p>Klik penanda pada peta untuk membandingkan bagaimana peristiwa diberitakan saat itu dengan temuan arsip pascaperang.</p>
+
+          <!-- Lensa Informasi Peta: Berita Saat Itu vs Arsip Terungkap -->
+          <div class="map-lens-panel" id="map-lens-panel" aria-label="Lensa informasi peta">
+            <div class="map-lens-header">
+              <div class="map-lens-title">
+                <span class="map-lens-kicker">Lensa Informasi</span>
+                <span class="map-lens-stats" id="map-lens-stats">Membandingkan narasi publik &amp; arsip pascaperang</span>
+              </div>
+              <div class="map-lens-toggle" role="group" aria-label="Pilih sudut pandang informasi peta">
+                <button type="button" class="lens-btn active" data-lens="contemporary" aria-pressed="true">
+                  <span class="lens-btn-icon" aria-hidden="true">📰</span>
+                  <span>Berita Saat Itu</span>
+                </button>
+                <button type="button" class="lens-btn" data-lens="declassified" aria-pressed="false">
+                  <span class="lens-btn-icon" aria-hidden="true">🗂️</span>
+                  <span>Arsip Terungkap</span>
+                </button>
+                <button type="button" class="lens-btn" data-lens="summary" aria-pressed="false">
+                  <span class="lens-btn-icon" aria-hidden="true">⚖️</span>
+                  <span>Ringkasan</span>
+                </button>
+              </div>
+            </div>
+            <p class="map-lens-caption" id="map-lens-caption" role="status" aria-live="polite">
+              Menampilkan gambaran pemberitaan &amp; narasi publik saat peristiwa berlangsung (1919–1945). Titik berbingkai putus-putus memiliki <strong>kesenjangan tinggi</strong> dibanding arsip pascaperang.
+            </p>
+          </div>
+
+          <!-- Filter Map by Phase -->
+          <div class="map-filter" id="map-filter-container"></div>
+
+          <!-- Leaflet Map Container -->
+          <div class="map-container">
+            <div id="map" tabindex="0" role="application" aria-label="Peta interaktif peristiwa Perang Dunia II"></div>
+            <div id="map-progress" class="map-progress" aria-hidden="true"><span class="map-progress-fill"></span></div>
+            <div id="map-status" class="map-status" role="status" aria-live="polite"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+       4. HALAMAN DETEKTIF SUMBER (SCENE 5 & 6) — INTI PROYEK
+       ==================================================================== -->
+    <section class="page" id="page-detektif">
+      <div class="detektif-header">
+        <div class="section-label">Laboratorium Literasi Kritis</div>
+        <h2>Meja Kerja Detektif Sumber</h2>
+        <p>"Jangan percaya begitu saja pada tulisan di atas kertas. Periksa siapa penulisnya, kapan ditulis, dan untuk
+          siapa."</p>
+      </div>
+
+      <!-- Case Selector Buttons (5 Kasus) -->
+      <div class="case-selector" id="case-selector"></div>
+
+      <!-- Case Content Body -->
+      <div class="case-content">
+        <!-- Brief Kasus -->
+        <div class="case-brief" id="case-brief"></div>
+
+        <!-- Wizard 4 langkah: Baca Sumber → Bandingkan → Beri Penilaian → Dapat Penjelasan -->
+        <div class="wizard" id="wizard-steps"></div>
+
+        <!-- Langkah 1: Baca Sumber (kartu berdampingan, bisa dibalik) -->
+        <div class="sources-grid" id="sources-grid"></div>
+
+        <!-- Langkah 2: Bandingkan -->
+        <div class="compare-panel" id="compare-panel"></div>
+
+        <!-- Langkah 3: Beri Penilaian (penanda kredibilitas + alasan singkat wajib) -->
+        <div class="rating-section" id="rating-section"></div>
+
+        <!-- Langkah 4: Dapat Penjelasan (verdict netral + skor kasus) -->
+        <div class="verdict-panel" id="verdict-panel"></div>
+
+        <!-- Navigasi antar langkah -->
+        <div class="wizard-nav" id="wizard-nav"></div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+       5. HALAMAN KUIS EVALUASI (SCENE 7)
+       ==================================================================== -->
+    <section class="page" id="page-kuis">
+      <div class="kuis-header">
+        <div class="section-label">Uji Literasi Sejarah</div>
+        <h2>Kuis Evaluasi Peneliti</h2>
+        <p>Buktikan pemahaman Anda terhadap konteks peristiwa dan kemampuan membedakan sumber sejarah.</p>
+      </div>
+
+      <!-- Kuis Progress Bar -->
+      <div class="kuis-progress-bar">
+        <div class="kuis-progress-fill" id="quiz-progress-fill" style="width: 0%;"></div>
+      </div>
+
+      <!-- Kuis Container -->
+      <div class="kuis-container">
+        <div class="question-counter" id="quiz-counter">SOAL 1 DARI 10</div>
+
+        <div class="question-card">
+          <div class="question-text" id="quiz-text">Memuat pertanyaan...</div>
+
+          <!-- Archive Image Placeholder / Info Tag -->
+          <div class="question-image">
+            <img id="quiz-image" class="quiz-image" alt="" style="display: none;">
+            <div id="quiz-image-title">📷 Dokumen Arsip Terkait</div>
+          </div>
+
+          <!-- Answers Grid -->
+          <div class="answers-grid" id="quiz-answers"></div>
+
+          <!-- Explanatory Feedback Banner -->
+          <div class="feedback-banner" id="quiz-feedback" role="status" aria-live="polite"></div>
+        </div>
+
+        <div class="kuis-nav">
+          <button class="btn btn-ghost" data-page="page-menu">Kembali ke Menu</button>
+          <button class="btn btn-primary" id="btn-next-question" style="display: none;">
+            Pertanyaan Selanjutnya ▶
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+       4. HALAMAN ADVANCED FEATURES: TIMELINE 3D, AR, VOICE NARRATION, COMPARISON
+       ==================================================================== -->
+    <section class="page" id="page-advanced">
+      <div style="width: 100%; min-width: 0; max-width: 1200px; margin: 0 auto; padding: 24px; box-sizing: border-box;">
+
+        <div class="section-label" style="color: var(--brick);">Fitur Lanjutan</div>
+        <h2 style="margin-top: 0;">Eksplorasi Sejarah yang Lebih Mendalam</h2>
+        <p style="color: var(--text-muted);">
+          Wujudkan pengalaman belajar sejarah dengan teknologi modern seperti Visualisasi 3D, Augmented Reality, dan
+          narasi suara.
+        </p>
+
+        <!-- Feature Cards Grid -->
+        <div class="menu-cards" style="grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));">
+
+          <!-- Timeline 3D Card -->
+          <div class="menu-card" data-feature="timeline-3d">
+            <span class="card-icon">🌍</span>
+            <span class="stamp stamp-brick">Interactive</span>
+            <h3 style="margin-top: 8px; font-size: 1.1rem;">Timeline 3D</h3>
+            <p style="font-size: 0.85rem;">Visualisasi garis waktu sejarah dalam dimensi 3D dengan Three.js. Lihat
+              peristiwa berpusatkan di antara mata Anda.</p>
+            <div style="margin-top: 16px;">
+              <button class="btn btn-sm btn-primary" id="btn-timeline-3d">Mulai Timeline 3D</button>
+            </div>
+          </div>
+
+          <!-- Timeline Animation Card -->
+          <div class="menu-card" data-feature="timeline-animation">
+            <span class="card-icon">⏱️</span>
+            <span class="stamp stamp-tan">Auto-Play</span>
+            <h3 style="margin-top: 8px; font-size: 1.1rem;">Animasi Garis Waktu</h3>
+            <p style="font-size: 0.85rem;">Nikmati animasi peristiwa sejarah berdasarkan timeline yang terstruktur. Klik
+              play untuk memulai secara otomatis.</p>
+            <div style="margin-top: 16px;">
+              <button class="btn btn-sm btn-primary" id="btn-timeline-animation">Mulai Animasi</button>
+            </div>
+          </div>
+
+          <!-- AR Mode Card -->
+          <div class="menu-card" data-feature="ar">
+            <span class="card-icon">📱</span>
+            <span class="stamp stamp-red">AR</span>
+            <h3 style="margin-top: 8px; font-size: 1.1rem;">Augmented Reality</h3>
+            <p style="font-size: 0.85rem;">Arahkan kamera ponsel Anda ke QR code dokumen arsip untuk melihat
+              rekonstruksi AR secara langsung.</p>
+            <div style="margin-top: 16px;">
+              <button class="btn btn-sm btn-primary" id="btn-ar-mode">Buka AR Mode</button>
+            </div>
+          </div>
+
+          <!-- Voice Narration Card -->
+          <div class="menu-card" data-feature="voice">
+            <span class="card-icon">🎤</span>
+            <span class="stamp stamp-dark">Audio</span>
+            <h3 style="margin-top: 8px; font-size: 1.1rem;">Voice Narration</h3>
+            <p style="font-size: 0.85rem;">Dengarkan narasi sejarah dengan Text-to-Speech API. Cocok untuk pembelajaran
+              auditory.</p>
+            <div style="margin-top: 16px;">
+              <button class="btn btn-sm btn-primary" id="btn-voice-narration">Dengarkan Narasi</button>
+            </div>
+          </div>
+
+          <!-- Timeline Comparison Card -->
+          <div class="menu-card" data-feature="comparison">
+            <span class="card-icon">⚖️</span>
+            <span class="stamp stamp-tan">Comparison</span>
+            <h3 style="margin-top: 8px; font-size: 1.1rem;">Timeline Comparison</h3>
+            <p style="font-size: 0.85rem;">Bandingkan sumber-sumber sejarah dari satu kasus secara side-by-side. Temukan
+              perbedaan sudut pandang dan kecenderungan penulisannya.</p>
+            <div style="margin-top: 16px;">
+              <button class="btn btn-sm btn-primary" id="btn-comparison">Buka Perbandingan</button>
+            </div>
+          </div>
+
+          <!-- Gamification Stats Card -->
+          <div class="menu-card" data-feature="gamification">
+            <span class="card-icon">🏆</span>
+            <span class="stamp stamp-brick">Leveling</span>
+            <h3 style="margin-top: 8px; font-size: 1.1rem;">Gamifikasi Progres</h3>
+            <p style="font-size: 0.85rem;">Lebih dari sekadar kuis! Kumpulkan lencana, naik level, dan dapatkan quest
+              eksplorasi sejarah.</p>
+            <div style="margin-top: 16px;">
+              <button class="btn btn-sm btn-primary" id="btn-gamification">Lihat Progres</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Collapsible Advanced Pages -->
+        <div id="page-timeline-3d-detail" class="page-detail" style="display: none;">
+          <h3>Timeline 3D Interaktif</h3>
+          <p>Visualisasi 3D garis waktu sejarah Perang Dunia II dengan efek kedalaman dan animasi. Klik penanda fase
+            untuk melihat detail peristiwanya.</p>
+          <div id="timeline-3d-container"
+            style="height: 400px; background: #1C1A15; border-radius: 8px; display: flex; align-items: center; justify-content: center; color: var(--tan-light);">
+          </div>
+        </div>
+
+        <div id="page-timeline-animation-detail" class="page-detail" style="display: none;">
+          <h3>Animasi Garis Waktu</h3>
+          <p>Auto-play peristiwa sejarah berdasarkan timeline terstruktur. Gunakan kontrol untuk menjeda, berpindah
+            fase, atau mengatur kecepatan.</p>
+          <div id="timeline-animation-container" style="padding: 16px;"></div>
+        </div>
+
+        <div id="page-ar-detail" class="page-detail" style="display: none;">
+          <h3>Augmented Reality</h3>
+          <p>Aktifkan kamera dan arahkan ke QR code dokumen arsip untuk melihat rekonstruksi AR. Tersedia mode demo
+            tanpa kamera.</p>
+          <div id="ar-container" style="min-height: 360px; margin: 16px 0;"></div>
+        </div>
+
+        <div id="page-voice-detail" class="page-detail" style="display: none;">
+          <h3>Voice Narration</h3>
+          <p>Dengarkan narasi sejarah dengan Text-to-Speech. Pilih fase, suara, dan kecepatan sesuai kebutuhan Anda.</p>
+          <div id="voice-narration-container"></div>
+        </div>
+
+        <div id="page-comparison-detail" class="page-detail" style="display: none;">
+          <h3>Historical Timeline Comparison</h3>
+          <p>Bandingkan sumber-sumber sejarah dari satu kasus untuk mempelajari perbedaan interpretasi dan kecenderungan
+            penulisan.</p>
+          <div style="margin: 12px 0 16px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+            <label for="comparison-case-select"
+              style="font-size: 0.85rem; font-weight: 600; color: var(--text-muted);">Pilih kasus:</label>
+            <select id="comparison-case-select"
+              style="padding: 8px 12px; border: 1px solid var(--border-tan); border-radius: 6px; background: var(--cream-white); color: var(--near-black); font-family: inherit; font-size: 0.85rem; max-width: 100%;"></select>
+          </div>
+          <div id="comparison-container" style="min-height: 300px;"></div>
+        </div>
+
+        <div id="page-gamification-detail" class="page-detail" style="display: none;">
+          <h3>Gamifikasi Sistem</h3>
+          <div class="overall-progress" style="display: flex; gap: 24px; flex-wrap: wrap;">
+            <div style="text-align: center;">
+              <div style="font-size: 2.5rem; font-weight: 700; color: var(--brick);" id="gam-level">Level 1</div>
+              <div style="font-size: 0.85rem; color: var(--text-muted);">Level</div>
+            </div>
+            <div style="text-align: center;">
+              <div style="font-size: 1.8rem; color: var(--brick);" id="gam-exp">0 / 100 XP</div>
+              <div style="font-size: 0.75rem; color: var(--text-muted);">Experience</div>
+            </div>
+            <div style="text-align: center;">
+              <div style="font-size: 1.5rem;" id="gam-badge-count">0</div>
+              <div style="font-size: 0.75rem; color: var(--text-muted);">Lencana</div>
+            </div>
+          </div>
+          <div style="margin-top: 20px;">
+            <button class="btn btn-ghost btn-sm" id="btn-render-dashboard">Lihat Semua Lencana & Quest</button>
+          </div>
+        </div>
+
+        <button class="btn btn-ghost" id="btn-back-from-advanced" style="margin-top: 24px;">← Kembali ke Menu
+          Utama</button>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+       6. HALAMAN SKOR & LENCANA (SCENE 8)
+       ==================================================================== -->
+    <section class="page" id="page-skor">
+      <div class="skor-container">
+        <!-- Animated Badge Ring -->
+        <div class="badge-display">
+          <div class="badge-ring" id="badge-ring">
+            <span style="font-size: 2.8rem;">📜</span>
+            <span class="badge-label" id="badge-label">Peneliti Arsip Pratama</span>
+          </div>
+        </div>
+
+        <h2 class="skor-title">Misi Investigasi Selesai!</h2>
+        <p class="skor-subtitle">
+          "Sejarah bukan hanya tentang apa yang terjadi, melainkan dari mana dan bagaimana kita mengetahui hal itu."
+        </p>
+
+        <!-- Score Breakdown Table -->
+        <div class="skor-breakdown">
+          <h4>RINCIAN PENCAPAIAN RISET ANDA</h4>
+
+          <div class="score-row">
+            <span class="label">Kasus Detektif Sumber yang Dituntaskan:</span>
+            <span class="value" id="score-cases-val">0 / 5 Kasus</span>
+          </div>
+
+          <div class="score-row">
+            <span class="label">Fase Jelajah yang Dibaca:</span>
+            <span class="value" id="score-explore-val">0 / 5 Fase</span>
+          </div>
+
+          <div class="score-row">
+            <span class="label">Skor Uji Literasi Kuis:</span>
+            <span class="value" id="score-quiz-val">0 Poin</span>
+          </div>
+
+          <div class="score-case-list" id="score-case-list"></div>
+
+          <div class="total-score-display">
+            <div class="big-score" id="final-total-score">0</div>
+            <div class="score-out-of">Indeks Kemahiran Literasi Sejarah (% Maksimal 100)</div>
+          </div>
+        </div>
+
+        <!-- Recommendation Box -->
+        <div class="recommendation-box">
+          <h5>💡 Catatan & Evaluasi Pembelajaran:</h5>
+          <p id="score-recommendation-text">
+            Lanjutkan penyelidikan pada kasus-kasus yang belum Anda selesaikan untuk melatih intuisi Anda dalam
+            mendeteksi bias dan propaganda sejarah!
+          </p>
+        </div>
+
+        <!-- Pembahasan Kuis -->
+        <div class="quiz-review" id="score-quiz-review"></div>
+
+        <!-- Actions -->
+        <div class="skor-actions">
+          <button class="btn btn-primary" data-page="page-detektif">
+            🔍 Lanjut Periksa Kasus Arsip
+          </button>
+          <button class="btn btn-ghost" data-page="page-menu">
+            🏠 Kembali ke Menu Utama
+          </button>
+          <button class="btn btn-ghost" id="btn-restart-mission"
+            style="color: var(--brick); border-color: rgba(138,42,31,0.3);">
+            🔄 Ulangi Misi dari Awal
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ====================================================================
+       SCRIPTS
+       ==================================================================== -->
+  <!-- Leaflet JS for Maps (disimpan lokal) -->
+  <script src="assets/vendor/leaflet/leaflet.js"></script>
+
+  <!-- Basis Data Sejarah -->
+  <script src="assets/js/data.js"></script>
+
+  <!-- Referensi & sitasi -->
+  <script src="assets/js/references.js"></script>
+
+  <!-- Data Lensa Informasi Peta (Berita Saat Itu vs Arsip Terungkap) -->
+  <script src="assets/js/map-lenses.js?v=1.4.0"></script>
+
+  <!-- Modul Fitur Lanjutan -->
+  <script src="assets/js/timeline-3d.js"></script>
+  <script src="assets/js/timeline-animation.js"></script>
+  <script src="assets/js/ar-module.js"></script>
+  <script src="assets/js/voice-narration.js"></script>
+  <script src="assets/js/timeline-comparison.js"></script>
+  <script src="assets/js/gamification.js"></script>
+  <script src="assets/js/collaborative-mode.js"></script>
+  <script src="assets/js/progress-dashboard.js"></script>
+
+  <!-- Mesin Audio Prosedural (Web Audio API) -->
+  <script src="assets/js/audio.js"></script>
+
+  <!-- Logika Aplikasi Utama -->
+  <script src="assets/js/app.js?v=1.4.0"></script>
+
+  <!-- PWA: Service Worker Registration -->
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('sw.js').then(function (registration) {
+          console.log('SW registered: ', registration.scope);
+        }).catch(function (registrationError) {
+          console.log('SW registration failed: ', registrationError);
+        });
+      });
+    }
+  </script>
+
+  <!-- Advanced Features Controller -->
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      // Peta fitur: tombol & panel detail. Jangan gunakan data-page untuk
+      // halaman yang tidak terdaftar di router (akan menyembunyikan semua halaman).
+      const FEATURES = {
+        'timeline-3d': { button: 'btn-timeline-3d', detail: 'page-timeline-3d-detail' },
+        'timeline-animation': { button: 'btn-timeline-animation', detail: 'page-timeline-animation-detail' },
+        'ar': { button: 'btn-ar-mode', detail: 'page-ar-detail' },
+        'voice': { button: 'btn-voice-narration', detail: 'page-voice-detail' },
+        'comparison': { button: 'btn-comparison', detail: 'page-comparison-detail' },
+        'gamification': { button: 'btn-gamification', detail: 'page-gamification-detail' }
+      };
+
+      const detailIds = Object.values(FEATURES).map(item => item.detail);
+
+      // ARCHIVE_DATA dideklarasikan dengan `const` di data.js, sehingga tidak
+      // otomatis menjadi properti window. Gunakan lookup global yang aman.
+      function getArchiveData() {
+        try {
+          if (typeof ARCHIVE_DATA !== 'undefined' && ARCHIVE_DATA) return ARCHIVE_DATA;
+        } catch (error) {
+          // diabaikan
+        }
+        return window.ARCHIVE_DATA || null;
+      }
+
+      function hideAllDetails() {
+        if (window.TimelineAnimation && typeof window.TimelineAnimation.stop === 'function') {
+          window.TimelineAnimation.stop();
+        }
+        if (window.ARModule && typeof window.ARModule.stop === 'function') {
+          window.ARModule.stop();
+        }
+        if (window.VoiceNarration && typeof window.VoiceNarration.stop === 'function') {
+          window.VoiceNarration.stop();
+        }
+        detailIds.forEach(function (id) {
+          const el = document.getElementById(id);
+          if (el) el.style.display = 'none';
+        });
+      }
+
+      function openDetail(feature) {
+        hideAllDetails();
+        const config = FEATURES[feature];
+        if (!config) return null;
+
+        const detail = document.getElementById(config.detail);
+        if (!detail) return null;
+
+        detail.style.display = 'block';
+        requestAnimationFrame(function () {
+          detail.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+        return detail;
+      }
+
+      function fail(host, message) {
+        if (!host) return;
+        host.innerHTML = '<div style="padding:18px; color:#8A2A1F; font-size:0.85rem; line-height:1.5;">' +
+          message + '</div>';
+      }
+
+      const initializers = {
+        'timeline-3d': async function () {
+          const host = document.getElementById('timeline-3d-container');
+          if (!window.Timeline3DVisualizer) {
+            fail(host, '⚠️ Modul Timeline 3D belum termuat. Muat ulang halaman lalu coba lagi.');
+            return;
+          }
+          await window.Timeline3DVisualizer.init(host);
+        },
+
+        'timeline-animation': async function () {
+          const host = document.getElementById('timeline-animation-container');
+          if (!window.TimelineAnimation) {
+            fail(host, '⚠️ Modul animasi garis waktu belum termuat.');
+            return;
+          }
+          await window.TimelineAnimation.init(host);
+          window.TimelineAnimation.play();
+        },
+
+        'ar': async function () {
+          const host = document.getElementById('ar-container');
+          if (!window.ARModule) {
+            fail(host, '⚠️ Modul AR belum termuat.');
+            return;
+          }
+          await window.ARModule.init(host);
+        },
+
+        'voice': function () {
+          const host = document.getElementById('voice-narration-container');
+          if (!window.VoiceNarration) {
+            fail(host, '⚠️ Modul narasi suara belum termuat.');
+            return;
+          }
+          window.VoiceNarration.init(host, { autoPlay: true });
+        },
+
+        'comparison': function () {
+          const host = document.getElementById('comparison-container');
+          const archiveData = getArchiveData();
+          if (!window.TimelineComparison || !archiveData) {
+            fail(host, '⚠️ Modul perbandingan belum termuat.');
+            return;
+          }
+
+          const cases = Array.isArray(archiveData.cases) ? archiveData.cases : [];
+          if (cases.length === 0) {
+            fail(host, 'Data kasus tidak tersedia untuk dibandingkan.');
+            return;
+          }
+
+          const select = document.getElementById('comparison-case-select');
+          if (select && !select.dataset.ready) {
+            select.innerHTML = cases
+              .map(item => `<option value="${item.id}">${item.title}</option>`)
+              .join('');
+            select.dataset.ready = '1';
+
+            select.addEventListener('change', function () {
+              if (window.TimelineComparison.renderCaseComparison) {
+                window.TimelineComparison.renderCaseComparison(select.value, host);
+              }
+            });
+          }
+
+          if (window.TimelineComparison.renderCaseComparison) {
+            window.TimelineComparison.renderCaseComparison(cases[0].id, host);
+          } else {
+            const firstEventId = archiveData.phases &&
+              archiveData.phases[0] &&
+              archiveData.phases[0].events &&
+              archiveData.phases[0].events[0]
+              ? archiveData.phases[0].events[0].id
+              : null;
+
+            if (firstEventId) {
+              window.TimelineComparison.renderComparison(firstEventId, host);
+            } else {
+              fail(host, 'Data peristiwa tidak tersedia untuk dibandingkan.');
+            }
+          }
+        },
+
+        'gamification': function () {
+          const summary = window.Gamification && window.Gamification.getSummary
+            ? window.Gamification.getSummary()
+            : null;
+
+          if (!summary) return;
+
+          const levelEl = document.getElementById('gam-level');
+          const expEl = document.getElementById('gam-exp');
+          const badgeEl = document.getElementById('gam-badge-count');
+
+          if (levelEl) levelEl.textContent = 'Level ' + summary.level;
+          if (expEl) expEl.textContent = summary.experience + ' / ' + summary.nextLevelExp + ' XP';
+          if (badgeEl) badgeEl.textContent = summary.badges;
+        }
+      };
+
+      function launch(feature) {
+        openDetail(feature);
+        const init = initializers[feature];
+        if (!init) return;
+
+        Promise.resolve()
+          .then(init)
+          .catch(function (error) {
+            console.error('[Fitur Lanjutan] Gagal membuka "' + feature + '":', error);
+          });
+      }
+
+      // Siapkan tombol tutup di dalam setiap panel detail
+      detailIds.forEach(function (id) {
+        const detail = document.getElementById(id);
+        if (!detail || detail.querySelector('[data-close-detail]')) return;
+
+        const closeBtn = document.createElement('button');
+        closeBtn.type = 'button';
+        closeBtn.dataset.closeDetail = '1';
+        closeBtn.textContent = '✕ Tutup';
+        closeBtn.style.cssText = 'float:right; background:transparent; border:1px solid rgba(138,42,31,0.35); color:#8A2A1F; border-radius:6px; padding:4px 10px; font-size:0.75rem; cursor:pointer; margin-bottom:8px;';
+        closeBtn.addEventListener('click', function () {
+          detail.style.display = 'none';
+        });
+        detail.prepend(closeBtn);
+      });
+
+      // Hubungkan tombol dan kartu ke masing-masing fitur
+      Object.keys(FEATURES).forEach(function (feature) {
+        const config = FEATURES[feature];
+        const button = document.getElementById(config.button);
+        const card = document.querySelector('[data-feature="' + feature + '"]');
+
+        if (button) {
+          button.addEventListener('click', function (event) {
+            event.stopPropagation();
+            launch(feature);
+          });
+        }
+
+        if (card) {
+          card.addEventListener('click', function (event) {
+            if (event.target.closest('button')) return;
+            launch(feature);
+          });
+        }
+      });
+
+      // Tombol dashboard lencana & quest
+      const btnRenderDashboard = document.getElementById('btn-render-dashboard');
+      if (btnRenderDashboard) {
+        btnRenderDashboard.addEventListener('click', function () {
+          // Dashboard progres sudah ditangani app.js lewat tombol di menu utama.
+          const menuDashboardBtn = document.getElementById('btn-open-dashboard');
+          if (menuDashboardBtn) {
+            menuDashboardBtn.click();
+            return;
+          }
+
+          if (window.ProgressDashboard && typeof window.ProgressDashboard.render === 'function') {
+            const completed = new Set();
+            const dashboard = window.ProgressDashboard.render(completed, 0, []);
+            dashboard.style.cssText = 'position:fixed; inset:0; z-index:9999; background:#F2EAD8; overflow:auto; padding:24px;';
+            document.body.appendChild(dashboard);
+            return;
+          }
+
+          btnRenderDashboard.textContent = '🏅 ' + (
+            window.Gamification ? window.Gamification.badges.length : 0
+          ) + ' lencana terkumpul';
+        });
+      }
+
+      // Tombol kembali ke menu utama
+      const btnBack = document.getElementById('btn-back-from-advanced');
+      if (btnBack) {
+        btnBack.addEventListener('click', function () {
+          hideAllDetails();
+          const cards = document.querySelector('#page-advanced .menu-cards');
+          if (cards) cards.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+      }
+    });
+  </script>
+</body>
+
+</html>
