@@ -1026,7 +1026,7 @@ p { font-size: 1rem; color: var(--text-body); }
 }
 
 .timeline-card.expanded .detail-panel {
-  max-height: 600px;
+  max-height: 1400px;
   opacity: 1;
   margin-top: 16px;
   padding-top: 16px;
@@ -2750,7 +2750,7 @@ body.journey-on .page:not(#page-intro) { margin-top: 38px; }
 /* --- Quiz: gambar arsip opsional --- */
 .quiz-image {
   max-width: 100%;
-  max-height: 260px;
+  max-height: 320px;
   border-radius: 6px;
   margin-bottom: 10px;
   object-fit: contain;
@@ -2861,6 +2861,46 @@ summary:focus-visible {
   width: 230px;
   flex-shrink: 0;
   align-self: flex-start;
+}
+
+/* Foto arsip pada kartu peristiwa timeline */
+.event-figure {
+  margin: 0 0 16px;
+  padding: 8px;
+  background: var(--parchment);
+  border: 1px solid var(--border-tan);
+  border-radius: 8px;
+  box-shadow: 0 2px 10px var(--shadow-warm);
+}
+.event-figure img {
+  display: block;
+  width: 100%;
+  max-height: 300px;
+  object-fit: cover;
+  border-radius: 4px;
+  background: var(--parchment-mid);
+}
+.event-figure figcaption,
+.image-credit {
+  padding: 7px 4px 2px;
+  font-size: 0.68rem;
+  line-height: 1.45;
+  color: var(--text-muted);
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.event-figure figcaption a,
+.image-credit a {
+  color: var(--brick);
+  text-decoration: underline;
+}
+.event-figure figcaption a:hover,
+.image-credit a:hover {
+  color: var(--near-black);
+}
+.image-credit {
+  margin-top: 6px;
+  text-align: center;
 }
 
 /* Blok referensi dan sitasi */

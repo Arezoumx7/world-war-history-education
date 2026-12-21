@@ -7,7 +7,7 @@
  */
 
 const CACHE_NAME = 'jejak-perang-v1';
-const CACHE_VERSION = 'v1.2.0';
+const CACHE_VERSION = 'v1.3.0';
 const FULL_CACHE_NAME = `${CACHE_NAME}-${CACHE_VERSION}`;
 
 // Assets to cache for offline functionality
@@ -28,6 +28,43 @@ const ASSETS_TO_CACHE = [
   '/assets/js/gamification.js',
   '/assets/js/collaborative-mode.js',
   '/assets/js/progress-dashboard.js',
+  // Foto arsip domain publik untuk peristiwa timeline
+  '/assets/images/events/e1-1.webp',
+  '/assets/images/events/e1-2.webp',
+  '/assets/images/events/e1-3.webp',
+  '/assets/images/events/e1-4.webp',
+  '/assets/images/events/e1-5.webp',
+  '/assets/images/events/e2-1.webp',
+  '/assets/images/events/e2-2.webp',
+  '/assets/images/events/e2-3.webp',
+  '/assets/images/events/e2-4.webp',
+  '/assets/images/events/e2-5.webp',
+  '/assets/images/events/e3-1.webp',
+  '/assets/images/events/e3-2.webp',
+  '/assets/images/events/e3-3.webp',
+  '/assets/images/events/e3-4.webp',
+  '/assets/images/events/e3-5.webp',
+  '/assets/images/events/e4-1.webp',
+  '/assets/images/events/e4-2.webp',
+  '/assets/images/events/e4-3.webp',
+  '/assets/images/events/e4-4.webp',
+  '/assets/images/events/e4-5.webp',
+  '/assets/images/events/e5-1.webp',
+  '/assets/images/events/e5-2.webp',
+  '/assets/images/events/e5-3.webp',
+  '/assets/images/events/e5-4.webp',
+  '/assets/images/events/e5-5.webp',
+  // Foto arsip domain publik untuk kuis
+  '/assets/images/quiz/q1.webp',
+  '/assets/images/quiz/q2.webp',
+  '/assets/images/quiz/q3.webp',
+  '/assets/images/quiz/q4.webp',
+  '/assets/images/quiz/q5.webp',
+  '/assets/images/quiz/q6.webp',
+  '/assets/images/quiz/q7.webp',
+  '/assets/images/quiz/q8.webp',
+  '/assets/images/quiz/q9.webp',
+  '/assets/images/quiz/q10.webp',
   // Icons for PWA
   '/assets/icons/icon-192.png',
   '/assets/icons/icon-512.png',
