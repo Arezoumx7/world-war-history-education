@@ -719,6 +719,13 @@ document.addEventListener('DOMContentLoaded', () => {
             <p class="text-muted" style="margin-bottom: 6px;">📍 ${ev.location}</p>
             <p>${ev.summary}</p>
             <div class="detail-panel">
+              ${ev.image ? `
+              <figure class="event-figure">
+                <img src="${escapeHtml(ev.image)}" alt="${escapeHtml(ev.imageAlt || ev.title)}" loading="lazy">
+                <figcaption>${ev.imageCreditUrl
+                  ? `<a href="${escapeHtml(ev.imageCreditUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(ev.imageCredit || 'Sumber foto arsip')}</a>`
+                  : escapeHtml(ev.imageCredit || 'Sumber foto arsip')}</figcaption>
+              </figure>` : ''}
               <p>${ev.detail}</p>
               <div style="margin-top: 14px; display: flex; gap: 8px;">
                 <button class="btn btn-ghost btn-sm btn-zoom-map" data-lat="${ev.coords[0]}" data-lng="${ev.coords[1]}" data-title="${ev.title}">
@@ -732,6 +739,23 @@ document.addEventListener('DOMContentLoaded', () => {
           </div>
         `;
 
+        const eventFigure = item.querySelector('.event-figure');
+        if (eventFigure) {
+          const figImg = eventFigure.querySelector('img');
+          const figCap = eventFigure.querySelector('figcaption');
+          let fallbackStage = 0;
+          figImg.addEventListener('error', () => {
+            if (fallbackStage === 0) {
+              fallbackStage = 1;
+              figImg.src = `assets/images/fase-${phase.id}.svg`;
+              figImg.alt = `Ilustrasi vektor orisinal fase ${phase.id}: ${phase.title}`;
+              if (figCap) figCap.textContent = 'Ilustrasi vektor orisinal (foto arsip gagal dimuat).';
+            } else {
+              eventFigure.style.display = 'none';
+            }
+          });
+        }
+
         const card = item.querySelector('.timeline-card');
         card.setAttribute('role', 'button');
         card.setAttribute('tabindex', '0');
@@ -740,6 +764,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const toggleEvent = (e) => {
           if (e.target.closest('.btn-zoom-map')) return;
+          if (e.target.closest('.event-figure a')) return;
           const expanded = card.classList.toggle('expanded');
           card.setAttribute('aria-expanded', String(expanded));
           if (window.ArchiveAudio) window.ArchiveAudio.playPaperFlip();
@@ -747,7 +772,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         card.addEventListener('click', toggleEvent);
         card.addEventListener('keydown', (e) => {
-          if (e.target.closest('.btn-zoom-map')) return;
+          if (e.target.closest('.btn-zoom-map') || e.target.closest('.event-figure a')) return;
           if (e.key === 'Enter' || e.key === ' ') {
             e.preventDefault();
             toggleEvent(e);
@@ -1830,6 +1855,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const quizProgressFill = document.getElementById('quiz-progress-fill');
   const quizTextEl = document.getElementById('quiz-text');
   const quizImageTitle = document.getElementById('quiz-image-title');
+  const quizImageCredit = document.getElementById('quiz-image-credit');
   const quizAnswersContainer = document.getElementById('quiz-answers');
   const quizFeedbackBanner = document.getElementById('quiz-feedback');
   const btnNextQuestion = document.getElementById('btn-next-question');
@@ -1853,44 +1879,60 @@ document.addEventListener('DOMContentLoaded', () => {
     if (quizCounterEl) quizCounterEl.textContent = `SOAL ${AppState.quizCurrentIndex + 1} DARI ${questions.length} · FASE ${currentQ.phase}`;
     if (quizTextEl) quizTextEl.textContent = currentQ.question;
 
-    // Gambar arsip lokal. Field `image` opsional; jika tidak ada, gunakan
-    // ilustrasi fase sebagai fallback agar kuis tetap punya konteks visual.
+    // Foto arsip lokal. Rantai fallback: foto soal -> ilustrasi SVG soal ->
+    // ilustrasi fase -> sembunyikan gambar (keterangan tetap tampil).
     const quizPhase = ARCHIVE_DATA.phases.find(p => p.id === currentQ.phase);
     const fallbackLabel = quizPhase
       ? `Ilustrasi Fase ${quizPhase.id}: ${quizPhase.title}`
       : 'Ilustrasi fase sejarah';
-    // imageTitle selalu tampil bila ada, baik untuk gambar khusus soal maupun
-    // untuk ilustrasi fase (fallback); awalan membedakan jenis gambarnya.
     const customSrc = currentQ.image || '';
+    const quizSvgSrc = `assets/images/quiz-${String(currentQ.id).padStart(2, '0')}.svg`;
     const phaseSrc = `assets/images/fase-${currentQ.phase}.svg`;
     const quizImageEl = document.getElementById('quiz-image');
 
-    const applyQuizImageCaption = (usingFallback) => {
+    const applyQuizImageCaption = (kind) => {
       const title = currentQ.imageTitle || '';
-      const prefix = usingFallback ? '🗂️ Ilustrasi Fase' : '📄 Ilustrasi Arsip';
-      if (quizImageTitle) {
-        quizImageTitle.textContent = title
-          ? (usingFallback && quizPhase
-              ? `${prefix} ${quizPhase.id}: ${title}`
-              : `${prefix}: ${title}`)
-          : (usingFallback ? fallbackLabel : '📷 Dokumen Arsip Terkait');
+      const isPhoto = kind === 'photo';
+      const isQuizSvg = kind === 'quiz-fallback';
+      let caption = '';
+      if (title) {
+        if (isPhoto) caption = `📷 Foto Arsip: ${title}`;
+        else if (isQuizSvg) caption = `📄 Ilustrasi Arsip: ${title}`;
+        else caption = quizPhase ? `🗂️ Ilustrasi Fase ${quizPhase.id}: ${title}` : `🗂️ ${fallbackLabel}`;
+      } else {
+        caption = isPhoto ? '📷 Foto Arsip Terkait' : (isQuizSvg ? '📄 Ilustrasi Arsip Terkait' : fallbackLabel);
       }
+      if (quizImageTitle) quizImageTitle.textContent = caption;
       if (quizImageEl) {
-        quizImageEl.alt = (!usingFallback && currentQ.imageAlt)
-          ? currentQ.imageAlt
-          : (title ? `${usingFallback ? fallbackLabel + ' — ' : 'Ilustrasi arsip: '}${title}` : fallbackLabel);
+        if (isPhoto) quizImageEl.alt = currentQ.imageAlt || `Foto arsip: ${title || 'dokumen sejarah'}`;
+        else if (isQuizSvg) quizImageEl.alt = title ? `Ilustrasi arsip: ${title}` : 'Ilustrasi arsip terkait';
+        else quizImageEl.alt = title ? `${fallbackLabel} — ${title}` : fallbackLabel;
+      }
+      if (quizImageCredit) {
+        if (isPhoto && currentQ.imageCredit) {
+          quizImageCredit.innerHTML = currentQ.imageCreditUrl
+            ? `Sumber: <a href="${escapeHtml(currentQ.imageCreditUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(currentQ.imageCredit)}</a>`
+            : `Sumber: ${escapeHtml(currentQ.imageCredit)}`;
+          quizImageCredit.style.display = 'block';
+        } else {
+          quizImageCredit.textContent = '';
+          quizImageCredit.style.display = 'none';
+        }
       }
     };
 
-    const showQuizImage = (src, usingFallback) => {
-      if (!quizImageEl) { applyQuizImageCaption(usingFallback); return; }
-      applyQuizImageCaption(usingFallback);
+    const showQuizImage = (src, kind) => {
+      if (!quizImageEl) { applyQuizImageCaption(kind); return; }
+      applyQuizImageCaption(kind);
       quizImageEl.onerror = () => {
-        if (!usingFallback) {
-          // Gambar khusus soal gagal dimuat -> pakai ilustrasi fase.
-          showQuizImage(phaseSrc, true);
+        if (kind === 'photo') {
+          // Foto soal gagal dimuat -> pakai ilustrasi SVG khusus soal.
+          showQuizImage(quizSvgSrc, 'quiz-fallback');
+        } else if (kind === 'quiz-fallback') {
+          // Ilustrasi soal gagal dimuat -> pakai ilustrasi fase.
+          showQuizImage(phaseSrc, 'phase-fallback');
         } else {
-          // Fallback pun gagal: sembunyikan gambar, judul tetap tampil.
+          // Semua fallback gagal: sembunyikan gambar, judul tetap tampil.
           quizImageEl.onerror = null;
           quizImageEl.style.display = 'none';
         }
@@ -1899,8 +1941,8 @@ document.addEventListener('DOMContentLoaded', () => {
       quizImageEl.src = src;
     };
 
-    if (customSrc) showQuizImage(customSrc, false);
-    else showQuizImage(phaseSrc, true);
+    if (customSrc) showQuizImage(customSrc, 'photo');
+    else showQuizImage(quizSvgSrc, 'quiz-fallback');
 
     if (quizFeedbackBanner) {
       quizFeedbackBanner.className = 'feedback-banner';
